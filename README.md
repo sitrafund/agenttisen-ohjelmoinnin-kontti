@@ -17,9 +17,13 @@ Agenttista ohjelmointia varten rakennettu kehitysympäristö, joka hyödyntää 
 
 ### Vaatimukset
 
-- [Docker Desktop](https://www.docker.com)
+- Docker-ympäristö (ks. [Dockerin asennus](#dockerin-asennus))
 - [VS Code](https://code.visualstudio.com)
 - VS Code -laajennus: [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
+
+### Dockerin asennus
+
+Kontti toimii missä tahansa Docker Engine -ympäristössä. Docker Desktop ei ole pakollinen. macOS:ssä voi ajaa Docker Engineä esimerkiksi Colima-ohjelmalla ja Windowsissa WSL 2:lla.
 
 ### Käynnistys
 
