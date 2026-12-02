@@ -1,0 +1,10 @@
+# Sallituslista: kuvaan menee vain Dockerfilen COPY-rivien tiedostot.
+# Salaisuudet (.env) ja tila (data/) jäävät kontekstin ulkopuolelle.
+*
+!Dockerfile
+!squid.conf
+!kaynnista.sh
+!tarkistin.py
+!saannot.py
+!botti.py
+!vahvistus.py

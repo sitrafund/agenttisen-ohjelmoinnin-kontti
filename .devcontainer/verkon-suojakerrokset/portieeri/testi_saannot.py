@@ -46,7 +46,7 @@ assert [(r.kohde, r.paatos) for r in s.omat_saannot()] == [("uusi.fi", "esta")]
 assert s.poista_saanto("uusi.fi") and not s.poista_saanto("uusi.fi")
 
 # Kohde, joka lisäisi sääntötiedostoon oman rivin, torjutaan.
-for paha in ("paha.fi\nsalli .com", "paha.fi salli", "paha.fi#", ""):
+for paha in ("paha.fi\nsalli .com", "paha.fi salli", "paha.fi#", "", ".com", ".paha.fi"):
     assert not s.kelvollinen_kohde(paha), paha
     try:
         s.tallenna_saanto(paha, "esta")

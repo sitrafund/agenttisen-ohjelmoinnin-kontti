@@ -50,8 +50,9 @@ def loki(viesti):
 
 
 def kelvollinen_kohde(kohde):
-    """Kohde tulee agentilta. Välilyönti, rivinvaihto tai # lisäisi sääntötiedostoon oman rivin."""
-    return re.fullmatch(r"[a-z0-9.:_-]+", kohde) is not None
+    """Kohde tulee agentilta. Välilyönti, rivinvaihto tai # lisäisi sääntötiedostoon oman rivin.
+    Alkava piste tekisi kohteesta jokerisäännön (.com = kaikki *.com), joten sitä ei hyväksytä."""
+    return re.fullmatch(r"[a-z0-9_:-][a-z0-9.:_-]*", kohde) is not None
 
 
 @dataclass
