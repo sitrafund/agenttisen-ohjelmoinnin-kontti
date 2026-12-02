@@ -1,10 +1,10 @@
-name: Portieerin testit
+name: Portieerin ja Reitittäjän testit
 
 on:
   push:
-    paths: [".devcontainer/verkon-suojakerrokset/portieeri/**", ".github/workflows/portieeri-testit.yml"]
+    paths: [".devcontainer/verkon-suojakerrokset/portieeri/**", ".devcontainer/verkon-suojakerrokset/reitittaja/**", ".github/workflows/portieeri-testit.yml"]
   pull_request:
-    paths: [".devcontainer/verkon-suojakerrokset/portieeri/**", ".github/workflows/portieeri-testit.yml"]
+    paths: [".devcontainer/verkon-suojakerrokset/portieeri/**", ".devcontainer/verkon-suojakerrokset/reitittaja/**", ".github/workflows/portieeri-testit.yml"]
 
 jobs:
   testit:
@@ -16,3 +16,5 @@ jobs:
           python-version: "3.12"  # sama kuin portieerin imagessa
       - run: python3 -B testi_saannot.py
         working-directory: .devcontainer/verkon-suojakerrokset/portieeri
+      - run: python3 -B testi_reitittaja.py
+        working-directory: .devcontainer/verkon-suojakerrokset/reitittaja

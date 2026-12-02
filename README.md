@@ -13,7 +13,7 @@ Agenttista ohjelmointia varten rakennettu kehitysympäristö, joka hyödyntää 
 │       ├── alusta.sh            # Alustusskripti, aja ennen ensimmäistä käynnistystä
 │       ├── docker-compose.yml   # Konttien ja verkkojen määrittely
 │       ├── portieeri/           # Verkkoyhteyksien valvonta, ks. portieeri/README.md
-│       ├── reitittaja/          # API-avainten piilotus (tulossa), ks. reitittaja/README.md
+│       ├── reitittaja/          # API-avainten piilotus, ks. reitittaja/README.md
 │       └── saannot/             # Portieerin säännöt
 ├── project/                     # Oma sovelluksesi
 └── README.md
@@ -22,7 +22,7 @@ Agenttista ohjelmointia varten rakennettu kehitysympäristö, joka hyödyntää 
 ## Kaksi vaihtoehtoa
 
 - **Perus:** kehityskontti ilman verkon rajoituksia. Ei vaadi alustusta.
-- **Verkon suojakerrokset:** agentin kontilla ei ole suoraa yhteyttä ulos. Liikenne kulkee [Portieerin](.devcontainer/verkon-suojakerrokset/portieeri/README.md) kautta, joka kysyy uusista osoitteista luvan puhelimeesi. Portieeri on valinnainen. [Reitittäjä](.devcontainer/verkon-suojakerrokset/reitittaja/README.md) tulee piilottamaan API-avaimet agentilta. Kontin asetukset näkyvät agentille vain luku -tilassa.
+- **Verkon suojakerrokset:** agentin kontilla ei ole suoraa yhteyttä ulos. Liikenne kulkee [Portieerin](.devcontainer/verkon-suojakerrokset/portieeri/README.md) kautta, joka kysyy uusista osoitteista luvan puhelimeesi. Portieeri on valinnainen. [Reitittäjä](.devcontainer/verkon-suojakerrokset/reitittaja/README.md) piilottaa API-avaimet ja tokenit agentilta. Kontin asetukset näkyvät agentille vain luku -tilassa.
 
 ## Käyttöönotto
 
@@ -87,6 +87,19 @@ claude
 
 Tunnistautumisen jälkeen sessio säilyy ja voit jatkaa VS Coden terminaalissa.
 
+### Salaisuudet verkon suojakerroksissa
+
+Verkon suojakerroksissa Mistral Vibe ja git kulkevat [Reitittäjän](.devcontainer/verkon-suojakerrokset/reitittaja/README.md) kautta, joka lisää kutsuihin API-avaimet ja tokenit. Agentti ei näe niitä. Kirjoita ne isäntäkoneella tiedostoon `.devcontainer/verkon-suojakerrokset/reitittaja/.env`:
+
+```
+MISTRAL_API_KEY=...
+GITHUB_TOKEN=github_pat_...
+```
+
+Vibeen ei tällöin kirjauduta kontissa. Claude Code ei kulje Reitittäjän kautta, vaan siihen kirjaudutaan kontissa kuten yllä.
+
+Uuden rajapinnan saat lisättyä pyytämällä agenttia: *"Lisää Reitittäjään OpenAI:n rajapinta."* Agentti antaa kopioitavat rivit, jotka lisäät Reitittäjän kansioon.
+
 ## Dev Container -ominaisuudet
 
 Kontissa on valmiiksi asennettuna:
@@ -100,5 +113,13 @@ Pyydä Claudea tai Mistral Vibeä luomaan peli:
 ```
 Luo ristinolla-peli project-kansioon ja porttiin 3000
 ```
+
+## Lisenssi ja vastuuvapaus
+
+Tämä ohjelmisto on avointa lähdekoodia lisenssillä MIT (ks. [LICENSE](LICENSE)). Sitä saa käyttää, kopioida, muokata ja jakaa ilman rajoituksia, kunhan tekijänoikeusilmoitus ja lisenssiteksti säilytetään.
+
+Ohjelmisto toimitetaan sellaisenaan (”as is”) ilman takuita, suoria eikä epäsuoria, mukaan lukien kaupallinen hyödynnettävyys ja soveltuvuus tiettyyn käyttötarkoitukseen. Tekijät eivät tarjoa tukea. Tekijät eivät vastaa ohjelmiston käytöstä tai käyttämättömyydestä aiheutuvista vahingoista. Käyttäjä vastaa itse siitä, miten ohjelmistoa käyttää ja miten se on konfiguroitu.
+
+*Suomeksi:* Ohjelmisto on avointa lähdekoodia MIT-lisenssillä. Lisenssin englanninkielinen teksti tiedostossa LICENSE on voimassa oleva teksti. Ohjelmisto toimitetaan sellaisenaan ilman takuuta ja tukea, eikä tekijöillä ole vastuuta sen käytöstä aiheutuvista vahingoista.
 
 Onnea ohjelmointiin 🤖

@@ -22,6 +22,19 @@ services:
       http_proxy: http://portieeri:3128
       https_proxy: http://portieeri:3128
       no_proxy: localhost,127.0.0.1,reitittaja
+      # Mistral Vibe kutsuu Mistralia Reitittäjän kautta. Avain on vain
+      # Reitittäjällä, tämä arvo on paikkamerkki. Claude Code käyttää
+      # tilauskirjautumista eikä kulje Reitittäjän kautta.
+      MISTRAL_API_KEY: reitittaja
+      VIBE_PROVIDERS: '[{"name":"mistral","api_base":"http://reitittaja:8080/mistral/v1","api_key_env_var":"MISTRAL_API_KEY","backend":"mistral","preserve_api_base":true}]'
+      # git pull ja push Reitittäjän kautta, joka lisää GitHub-tokenin. Vain
+      # käynnissä olevassa kontissa, jotta kuvan rakennus voi hakea GitHubista
+      # suoraan. Myös SSH-osoitteet, koska SSH ei pääse Portieerin läpi.
+      GIT_CONFIG_COUNT: "2"
+      GIT_CONFIG_KEY_0: "url.http://reitittaja:8080/github/.insteadOf"
+      GIT_CONFIG_VALUE_0: "https://github.com/"
+      GIT_CONFIG_KEY_1: "url.http://reitittaja:8080/github/.insteadOf"
+      GIT_CONFIG_VALUE_1: "git@github.com:"
     # Liitokset määritellään täällä eikä devcontainer.json:ssa, koska VS Code
     # ohittaa siellä vain luku -määritykset Compose-kontteja käynnistäessään.
     volumes:
@@ -63,8 +76,12 @@ services:
       # Puhelimella tehdyt päätökset tallentuvat tiedostoon saannot-<projekti>.txt.
       PORTIEERI_PROJEKTI: ${PROJEKTIN_NIMI:?Aja ensin .devcontainer/verkon-suojakerrokset/alusta.sh}
     volumes:
-      # Botin salausavaimet, odottavat pyynnöt ja kyselyt.
-      - portieeri:/var/lib/portieeri
+      # Botin tila: salausavaimet, ristiinvahvistus, odottavat pyynnöt ja kyselyt.
+      # Hostilla portieeri/data/, jotta ristiinvahvistuksen voi kopioida
+      # projektista toiseen. Agentti ei näe kansiota, koska portieeri/ on peitetty.
+      - type: bind
+        source: ./portieeri/data
+        target: /var/lib/portieeri
       # Säännöt: yleiset (saannot.txt) ja projektin omat (saannot-<projekti>.txt).
       # Portieeri kirjoittaa vain projektin omaan tiedostoon.
       # Koko kansio liitetään, jotta muutokset näkyvät heti molempiin suuntiin.
@@ -75,7 +92,10 @@ services:
     networks:
       - sisainen
       - default
-    env_file: ./reitittaja/.env
+    # Rajapinnat (rajapinnat.toml) ja salaisuudet (.env). Reitittäjä lukee ne
+    # jokaisella kutsulla, joten muutokset tulevat voimaan heti.
+    volumes:
+      - ./reitittaja:/etc/reitittaja:ro
 
 networks:
   # Ei yhteyttä ulos. Agentti on vain tässä verkossa.
@@ -83,7 +103,5 @@ networks:
     internal: true
 
 volumes:
-  # Jokaisella projektilla on oma volyymi, koska jokaisella on oma botin laite.
-  portieeri:
   # Tyhjä volyymi, jolla kansioita piilotetaan agentilta.
   piilotettu:

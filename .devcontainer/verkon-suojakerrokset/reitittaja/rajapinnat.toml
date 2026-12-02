@@ -1,0 +1,37 @@
+# Reitittäjän rajapinnat
+#
+# Agentti kutsuu osoitetta http://reitittaja:8080/<nimi>/<polku>. Reitittäjä
+# välittää kutsun osoitteeseen <kohde>/<polku> ja lisää siihen salaisuuden.
+# Salaisuudet ovat tiedostossa .env muodossa NIMI=arvo. Tässä tiedostossa
+# niihin viitataan muodossa ${NIMI}, joten tähän ei kirjoiteta salaisuuksia.
+#
+# Kentät:
+#   kohde       rajapinnan osoite, aina https
+#   otsakkeet   kutsuun lisättävät otsakkeet
+#   parametrit  kutsuun lisättävät kyselyparametrit (?key=...)
+#   basic       HTTP Basic -tunnistus muodossa "käyttäjä:salasana"
+#   polut       vapaaehtoinen: vain nämä polut sallitaan (* = mitä tahansa)
+#
+# Muutokset tulevat voimaan heti. Agentti näkee rajapinnat ja puuttuvat
+# salaisuudet osoitteesta http://reitittaja:8080/ ja osaa sen perusteella
+# kirjoittaa uuden rajapinnan valmiiksi kopioitavaksi tähän tiedostoon.
+
+# Claude Code ei kulje Reitittäjän kautta: se käyttää kontissa
+# tilauskirjautumista, jonka tunnusta ei saa välittää välipalvelimen kautta.
+
+# Mistral Vibe. Avain: https://console.mistral.ai/api-keys
+[mistral]
+kohde = "https://api.mistral.ai"
+otsakkeet = { authorization = "Bearer ${MISTRAL_API_KEY}" }
+
+# git pull ja push. Fine-grained token, rajattuna vain projektin repoihin:
+# https://github.com/settings/personal-access-tokens (Contents: Read and write).
+# Rajaa repot myös tässä, esimerkiksi polut = ["/omistaja/repo.git/*"].
+[github]
+kohde = "https://github.com"
+basic = "x-access-token:${GITHUB_TOKEN}"
+
+# GitHubin REST-rajapinta (pull requestit, issuet) samalla tokenilla.
+[github-api]
+kohde = "https://api.github.com"
+otsakkeet = { authorization = "Bearer ${GITHUB_TOKEN}" }
