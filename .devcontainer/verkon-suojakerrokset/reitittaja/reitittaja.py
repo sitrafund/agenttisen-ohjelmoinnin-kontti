@@ -261,8 +261,12 @@ class Kasittelija(BaseHTTPRequestHandler):
             vastaus = yhteys.getresponse()
         except (OSError, http.client.HTTPException) as e:
             yhteys.close()
+            # Poikkeuksen teksti voi sisältää URL:n salaisuuksineen, joten agentille menee vain tyyppi.
+            tyyppi = type(e).__name__
+            print(f"reitittaja: yhteys {kohde.hostname} epäonnistui: {tyyppi}",
+                  file=sys.stderr, flush=True)
             return self._vastaa(502, f"Reitittäjä: yhteys kohteeseen "
-                                     f"{kohde.hostname} epäonnistui: {e}\n")
+                                     f"{kohde.hostname} epäonnistui ({tyyppi}).\n")
         # Kyselyosaa ei kirjata, koska siinä voi olla salaisuus.
         print(f"reitittaja: {self.command} {self.path.split('?')[0]} "
               f"-> {vastaus.status}", file=sys.stderr, flush=True)
