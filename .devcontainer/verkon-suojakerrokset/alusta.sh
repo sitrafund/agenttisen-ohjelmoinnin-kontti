@@ -106,6 +106,14 @@ url() {
     printf '%s' "$1" | sed 's/!/%21/g; s/@/%40/g; s/:/%3A/g; s/\$/%24/g'
 }
 
+# Arvo menee portieeri/.env:iin lainaamatta, joten Compose ei saa tulkita sitä.
+# Kielletty: tyhjä, välilyönti, $, lainausmerkit, kenoviiva ja #.
+kelpaa_arvo() {
+    case $1 in
+    '' | *[[:space:]]* | *'$'* | *\'* | *\"* | *\\* | *'#'*) return 1 ;;
+    esac
+}
+
 # Poimii JSON-vastauksesta kentän arvon: kentta nimi "$vastaus"
 kentta() {
     tr -d '\n' <<<"$2" | sed -n "s/.*\"$1\" *: *\"\([^\"]*\)\".*/\1/p"
@@ -497,6 +505,10 @@ PALVELIN=${PALVELIN:-matrix.org}
 HS=$(palvelimen_osoite "$(odota "Etsitään palvelinta" curl -s "https://$PALVELIN/.well-known/matrix/client" || true)")
 HS=${HS:-https://$PALVELIN}
 HS=${HS%/}
+if [[ $HS != https://* ]]; then
+    virhe "Palvelimen osoitteen pitää alkaa https://. Asetuksia ei tallennettu."
+    exit 1
+fi
 if ! odota "Tarkistetaan palvelinta" curl -sf "$HS/_matrix/client/versions" >/dev/null; then
     virhe "Palvelimeen $HS ei saatu yhteyttä. Tarkista nimi ja verkkoyhteys."
     exit 1
@@ -763,6 +775,13 @@ onnistui "Portieeri on yhdistetty puhelimeesi."
 
 # --- Vaihe 5 -------------------------------------------------------------
 vaihe 5 "Tallennetaan asetukset"
+# Tarkistetaan ennen kirjoitusta, jotta virhe ei tyhjennä vanhoja asetuksia.
+for arvo in "$HS" "$BOT_ID" "$LAITE" "$TOKEN" "$HUONE" "$OMA_ID"; do
+    kelpaa_arvo "$arvo" || {
+        virhe "Palvelimen tai tilin tiedoissa on merkki, jota asetuksissa ei hyväksytä. Asetuksia ei tallennettu."
+        exit 1
+    }
+done
 {
     printf 'PORTIEERI_KAYTOSSA=1\n'
     printf 'MATRIX_HOMESERVER=%s\n' "$HS"
