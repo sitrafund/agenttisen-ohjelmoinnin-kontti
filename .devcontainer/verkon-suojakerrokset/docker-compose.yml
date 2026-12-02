@@ -48,6 +48,14 @@ services:
         source: ..
         target: /workspaces/${TYOTILA}/.devcontainer
         read_only: true
+      # Juuren .git ei kuulu agentin työtilaan. Työ tehdään project/-kansiossa,
+      # jolla on oma .git. Tyhjä volyymi peittää kansion.
+      - type: volume
+        source: piilotettu
+        target: /workspaces/${TYOTILA}/.git
+        read_only: true
+        volume:
+          nocopy: true
       # Portieerin ja Reitittäjän kansiot, joissa ovat asetukset ja salaisuudet,
       # näkyvät agentille tyhjinä.
       - type: volume
