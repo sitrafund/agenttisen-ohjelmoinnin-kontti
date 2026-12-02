@@ -19,7 +19,35 @@ Reitittäjä pitää API-avaimet ja tokenit piilossa agentin kontilta. Agentti l
 
 Valmiina ovat Mistral Vibe (`mistral`), git pull ja push (`github`) sekä GitHubin REST-rajapinta (`github-api`). Agentin kontti on valmiiksi asetettu käyttämään niitä. Claude Code ei kulje Reitittäjän kautta: se käyttää kontissa tilauskirjautumista, jonka tunnusta Anthropicin käyttöehdot eivät salli välittää välipalvelimen kautta.
 
-## Tiedostot
+## Uuden rajapinnan lisääminen
+
+1. Pyydä agenttia lisäämään haluamasi rajapinta, esimerkiksi:
+
+   ```text
+   Lisää Reitittäjään OpenAI:n rajapinta.
+   ```
+
+2. Agentti hakee osoitteesta `http://reitittaja:8080/` nykyiset rajapinnat, puuttuvat salaisuudet ja mallin. Se antaa sinulle kaksi kopioitavaa osaa, esimerkiksi:
+
+   ```toml
+   # rajapinnat.toml
+   [openai]
+   kohde = "https://api.openai.com"
+   otsakkeet = { authorization = "Bearer ${OPENAI_API_KEY}" }
+   ```
+
+   ```
+   # .env
+   OPENAI_API_KEY=oikea-avain-tähän
+   ```
+
+3. Lisää `rajapinnat.toml`-osa tiedoston loppuun. Tiedosto on tässä kansiossa.
+4. Hae avain palveluntarjoajalta ja lisää `.env`-rivi tiedostoon `.env`, samassa kansiossa.
+5. Pyydä agenttia tarkistamaan rajapinta. Se kutsuu osoitetta `http://reitittaja:8080/openai/...`.
+
+Tee muutokset **isäntäkoneella, kontin ulkopuolella**. Devcontainerin VS Codessa tämä kansio näkyy tyhjänä, koska agentti ei saa nähdä sitä. Agentti ei voi kirjoittaa näihin tiedostoihin, joten salaisuus ei koskaan kulje agentin kautta. Muutokset tulevat voimaan heti, ilman uudelleenkäynnistystä.
+
+Tiedostot:
 
 | Tiedosto | Tehtävä |
 |---|---|
@@ -42,24 +70,6 @@ GITHUB_TOKEN=github_pat_...
 
 - **Mistral:** Viben selainkirjautuminen luo tavallisen API-avaimen, joten Le Chat -tilauksen avain käy. Jos olet jo kirjautunut Vibeen kontissa, avain on kontin tiedostossa `~/.vibe/.env`. Siirrä se tänne ja poista tiedosto kontista, koska agentti voi lukea sen.
 - **GitHub:** luo [fine-grained token](https://github.com/settings/personal-access-tokens), joka on rajattu vain projektin repoihin ja jolla on oikeus *Contents: Read and write*. Repot voi rajata lisäksi tiedostossa `rajapinnat.toml` kentällä `polut`, esim. `polut = ["/omistaja/repo.git/*"]`.
-
-## Uuden rajapinnan lisääminen agentin avulla
-
-Pyydä agenttia kontissa esimerkiksi näin: *"Lisää Reitittäjään OpenAI:n rajapinta."* Agentti hakee osoitteesta `http://reitittaja:8080/` nykyiset rajapinnat, puuttuvat salaisuudet ja mallin. Sen perusteella se antaa sinulle kaksi kopioitavaa osaa:
-
-```toml
-# rajapinnat.toml
-[openai]
-kohde = "https://api.openai.com"
-otsakkeet = { authorization = "Bearer ${OPENAI_API_KEY}" }
-```
-
-```
-# .env
-OPENAI_API_KEY=oikea-avain-tähän
-```
-
-Lisää osat isäntäkoneella tämän kansion tiedostoihin. Agentti ei näe niitä eikä voi kirjoittaa niihin, joten salaisuus ei koskaan kulje agentin kautta. Agentti voi tarkistaa osoitteesta `http://reitittaja:8080/`, että rajapinta on valmis, ja kutsua sitä osoitteessa `http://reitittaja:8080/openai/...`.
 
 Kentät:
 
