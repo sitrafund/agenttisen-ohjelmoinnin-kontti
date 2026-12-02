@@ -1,0 +1,47 @@
+{
+    "name": "Verkon suojakerrokset",
+    "dockerComposeFile": "docker-compose.yml",
+    "service": "agentti",
+    "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+    "remoteUser": "node",
+    "features": {
+        "ghcr.io/devcontainers/features/python:1": {
+            "version": "3.12"
+        }
+    },
+    "mounts": [
+        "source=claude-code-config-${devcontainerId},target=/home/node/.claude,type=volume",
+        "source=mistral-vibe-config-${devcontainerId},target=/home/node/.vibe,type=volume"
+    ],
+    "containerEnv": {
+        "CLAUDE_CONFIG_DIR": "/home/node/.claude",
+        "VIBE_CONFIG_DIR": "/home/node/.vibe",
+        "TZ": "Europe/Helsinki"
+    },
+    "initializeCommand": "bash \"${localWorkspaceFolder}/.devcontainer/verkon-suojakerrokset/alusta.sh\" --tarkista",
+    "postCreateCommand": "pip3 install --break-system-packages mistral-vibe && mkdir -p /workspaces/${localWorkspaceFolderBasename}/project",
+    "postAttachCommand": "sh /etc/kovennus.sh",
+    "remoteEnv": {
+        "LOCAL_WORKSPACE_FOLDER": "${localWorkspaceFolder}",
+        "SSH_AUTH_SOCK": null,
+        "GPG_AGENT_INFO": null,
+        "BROWSER": null,
+        "VSCODE_IPC_HOOK_CLI": null,
+        "VSCODE_GIT_IPC_HANDLE": null,
+        "GIT_ASKPASS": null,
+        "VSCODE_GIT_ASKPASS_MAIN": null,
+        "VSCODE_GIT_ASKPASS_NODE": null,
+        "VSCODE_GIT_ASKPASS_EXTRA_ARGS": null,
+        "REMOTE_CONTAINERS_IPC": null,
+        "REMOTE_CONTAINERS_SOCKETS": null,
+        "REMOTE_CONTAINERS_DISPLAY_SOCK": null,
+        "WAYLAND_DISPLAY": null
+    },
+    "customizations": {
+        "vscode": {
+        "settings": {
+            "git.terminalAuthentication": false
+        }
+        }
+    }
+}

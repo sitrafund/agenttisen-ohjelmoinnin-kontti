@@ -1,4 +1,5 @@
 {
+    "name": "Perus",
     "build": {
         "dockerfile": "Dockerfile"
     },

@@ -1,0 +1,89 @@
+# Projektin nimi ja työtilan kansio tulevat .env-tiedostosta, jonka alusta.sh
+# kirjoittaa ennen jokaista käynnistystä. Näin jokaisella projektilla on omat
+# konttinsa ja volyyminsa.
+name: ${PROJEKTI:?Aja ensin .devcontainer/verkon-suojakerrokset/alusta.sh}
+
+services:
+  agentti:
+    build: ./agentti
+    # Pitää kontin käynnissä, jotta VS Code voi liittyä siihen.
+    command: sleep infinity
+    networks:
+      - sisainen
+    depends_on:
+      - portieeri
+      - reitittaja
+    # Ulospäin suuntautuva liikenne kulkee Portieerin kautta.
+    # Eri työkalut lukevat eri kirjainkoon muuttujia, siksi molemmat.
+    environment:
+      HTTP_PROXY: http://portieeri:3128
+      HTTPS_PROXY: http://portieeri:3128
+      NO_PROXY: localhost,127.0.0.1,reitittaja
+      http_proxy: http://portieeri:3128
+      https_proxy: http://portieeri:3128
+      no_proxy: localhost,127.0.0.1,reitittaja
+    # Liitokset määritellään täällä eikä devcontainer.json:ssa, koska VS Code
+    # ohittaa siellä vain luku -määritykset Compose-kontteja käynnistäessään.
+    volumes:
+      # Projektikansio agentin työtilaksi.
+      - type: bind
+        source: ../..
+        target: /workspaces/${TYOTILA}
+      # Kontin asetukset vain luku -tilassa: agentti ei voi muuttaa sääntöjä
+      # eikä suojauksia.
+      - type: bind
+        source: ..
+        target: /workspaces/${TYOTILA}/.devcontainer
+        read_only: true
+      # Portieerin ja Reitittäjän kansiot, joissa ovat asetukset ja salaisuudet,
+      # näkyvät agentille tyhjinä.
+      - type: volume
+        source: piilotettu
+        target: /workspaces/${TYOTILA}/.devcontainer/verkon-suojakerrokset/portieeri
+        read_only: true
+        volume:
+          nocopy: true
+      - type: volume
+        source: piilotettu
+        target: /workspaces/${TYOTILA}/.devcontainer/verkon-suojakerrokset/reitittaja
+        read_only: true
+        volume:
+          nocopy: true
+
+  portieeri:
+    build: ./portieeri
+    networks:
+      - sisainen
+      - default
+    # alusta.sh:n luomat asetukset. Agentti ei näe tätä tiedostoa.
+    env_file: ./portieeri/.env
+    environment:
+      # Sääntöjen voimassaoloajat Suomen aikaa.
+      TZ: Europe/Helsinki
+      # Puhelimella tehdyt päätökset tallentuvat tiedostoon saannot-<projekti>.txt.
+      PORTIEERI_PROJEKTI: ${PROJEKTIN_NIMI:?Aja ensin .devcontainer/verkon-suojakerrokset/alusta.sh}
+    volumes:
+      # Botin salausavaimet, odottavat pyynnöt ja kyselyt.
+      - portieeri:/var/lib/portieeri
+      # Säännöt: yleiset (saannot.txt) ja projektin omat (saannot-<projekti>.txt).
+      # Portieeri kirjoittaa vain projektin omaan tiedostoon.
+      # Koko kansio liitetään, jotta muutokset näkyvät heti molempiin suuntiin.
+      - ./saannot:/etc/portieeri
+
+  reitittaja:
+    build: ./reitittaja
+    networks:
+      - sisainen
+      - default
+    env_file: ./reitittaja/.env
+
+networks:
+  # Ei yhteyttä ulos. Agentti on vain tässä verkossa.
+  sisainen:
+    internal: true
+
+volumes:
+  # Jokaisella projektilla on oma volyymi, koska jokaisella on oma botin laite.
+  portieeri:
+  # Tyhjä volyymi, jolla kansioita piilotetaan agentilta.
+  piilotettu:

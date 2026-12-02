@@ -6,12 +6,23 @@ Agenttista ohjelmointia varten rakennettu kehitysympäristö, joka hyödyntää 
 
 ```
 /
-├── .devcontainer/               # Kehitysympäristön konfiguraatio
-│   ├── Dockerfile               # Dev container -image
-│   └── devcontainer.json        # VS Code Dev Container -asetukset
+├── .devcontainer/
+│   ├── perus/                   # Perus: pelkkä kehityskontti
+│   └── verkon-suojakerrokset/   # Verkon suojakerrokset: kontti, Portieeri ja Reitittäjä
+│       ├── agentti/             # Agentin kontti ja VS Coden siltojen sulku (kovennus.sh)
+│       ├── alusta.sh            # Alustusskripti, aja ennen ensimmäistä käynnistystä
+│       ├── docker-compose.yml   # Konttien ja verkkojen määrittely
+│       ├── portieeri/           # Verkkoyhteyksien valvonta, ks. portieeri/README.md
+│       ├── reitittaja/          # API-avainten piilotus (tulossa), ks. reitittaja/README.md
+│       └── saannot/             # Portieerin säännöt
 ├── project/                     # Oma sovelluksesi
 └── README.md
 ```
+
+## Kaksi vaihtoehtoa
+
+- **Perus:** kehityskontti ilman verkon rajoituksia. Ei vaadi alustusta.
+- **Verkon suojakerrokset:** agentin kontilla ei ole suoraa yhteyttä ulos. Liikenne kulkee [Portieerin](.devcontainer/verkon-suojakerrokset/portieeri/README.md) kautta, joka kysyy uusista osoitteista luvan puhelimeesi. Portieeri on valinnainen. [Reitittäjä](.devcontainer/verkon-suojakerrokset/reitittaja/README.md) tulee piilottamaan API-avaimet agentilta. Kontin asetukset näkyvät agentille vain luku -tilassa.
 
 ## Käyttöönotto
 
@@ -37,14 +48,19 @@ Kontti toimii missä tahansa Docker Engine -ympäristössä. Docker Desktop ei o
    cd projektin-nimi
    ```
 
-3. Avaa kansio VS Codessa:
+3. Jos käytät verkon suojakerroksia, aja alustusskripti ja seuraa ohjeita. Perus-kontti ei tarvitse tätä.
+   ```bash
+   bash .devcontainer/verkon-suojakerrokset/alusta.sh
+   ```
+
+4. Avaa kansio VS Codessa:
    ```bash
    code .
    ```
 
-4. VS Code tunnistaa `.devcontainer/`-kansion ja ehdottaa: **"Reopen in Container"** — klikkaa sitä.
+5. VS Code tunnistaa `.devcontainer/`-kansion ja ehdottaa: **"Reopen in Container"** — klikkaa sitä ja valitse sitten **"Perus"** tai **"Verkon suojakerrokset"**.
 
-5. Odota, että kontti rakentuu. Tämän jälkeen olet kehitysympäristössä.
+6. Odota, että kontti rakentuu. Tämän jälkeen olet kehitysympäristössä.
 
 ### Claude Coden käyttö
 
@@ -64,7 +80,8 @@ vibe
 Ensimmäisellä kerralla sinun tulee tunnistautua. Tunnistautuminen ei välttämättä toimi VS Coden terminaalissa. Tällöin avaa Macin oma terminaali, siirry kontin sisään ja kirjoita `claude` tai `vibe`:
 
 ```bash
-docker exec -it <kontin-nimi> bash
+docker ps                         # kontin nimi, suojakerroksissa <projekti>-suojattu-agentti-1
+docker exec -it -u node <kontin-nimi> bash
 claude
 ```
 
