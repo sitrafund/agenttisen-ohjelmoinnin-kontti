@@ -21,3 +21,5 @@ project/
 
 # Verkon suojakerrokset: projektin omat, puhelimella tehdyt päätökset
 .devcontainer/verkon-suojakerrokset/saannot/saannot-*.txt
+# Verkon suojakerrokset: Portieerin salausavaimet ja tila
+.devcontainer/verkon-suojakerrokset/portieeri/data/

@@ -25,6 +25,7 @@ salli  mcp-proxy.anthropic.com
 # Mistral Vibe
 salli  api.mistral.ai
 salli  console.mistral.ai
+salli  chat.mistral.ai
 
 # Python- ja npm-paketit
 salli  pypi.org

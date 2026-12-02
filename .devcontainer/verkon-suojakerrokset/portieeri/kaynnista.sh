@@ -4,8 +4,10 @@ set -eu
 
 # Tarkistin toimii Squidin käyttäjän (proxy) oikeuksilla ja tarvitsee
 # kirjoitusoikeuden hyväksyntäpyyntöihin.
+# Vain pyynnöt-kansio: /var/lib/portieeri on hostin kansio, eikä sen muiden
+# tiedostojen omistajaa saa muuttaa rekursiivisesti.
 mkdir -p /var/lib/portieeri/pyynnot
-chown -R proxy:proxy /var/lib/portieeri
+chown proxy:proxy /var/lib/portieeri/pyynnot
 
 # Squidin estolista muodostetaan sääntötiedostoista ennen käynnistystä.
 # Botti päivittää listan, kun sääntöjä muutetaan.

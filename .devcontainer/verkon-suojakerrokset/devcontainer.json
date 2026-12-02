@@ -39,9 +39,9 @@
     },
     "customizations": {
         "vscode": {
-        "settings": {
-            "git.terminalAuthentication": false
-        }
+            "settings": {
+                "git.terminalAuthentication": false
+            }
         }
     }
 }

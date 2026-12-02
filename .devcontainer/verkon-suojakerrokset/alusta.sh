@@ -3,6 +3,8 @@
 #   bash .devcontainer/verkon-suojakerrokset/alusta.sh
 # VS Code ajaa ennen kontin käynnistystä tarkistuksen, joka ei kysy mitään:
 #   bash .devcontainer/verkon-suojakerrokset/alusta.sh --tarkista
+# Avointa lähdekoodia (MIT, ks. LICENSE). Toimitetaan sellaisenaan ilman takuuta
+# ja tukea. Tekijät eivät vastaa käytöstä aiheutuvista vahingoista (ks. README.md).
 set -euo pipefail
 
 # Asetukset tallennetaan projektin sisälle Portieerin ja Reitittäjän kansioihin.
@@ -10,6 +12,7 @@ set -euo pipefail
 HAKEMISTO=$(cd "$(dirname "$0")" && pwd)
 PROJEKTI=$(basename "$(cd "$HAKEMISTO/../.." && pwd)")
 PORTIEERI_ENV="$HAKEMISTO/portieeri/.env"
+PORTIEERI_DATA="$HAKEMISTO/portieeri/data"
 REITITTAJA_ENV="$HAKEMISTO/reitittaja/.env"
 # Compose lukee projektin nimen ja työtilan kansion tästä tiedostosta.
 COMPOSE_ENV="$HAKEMISTO/.env"
@@ -116,7 +119,43 @@ palvelimen_osoite() {
 }
 
 # Matrix-kutsu. Tunniste välitetään curlille syötteenä, jotta se ei näy prosessilistassa.
-matrix() {
+# Näyttää latausanimaation, kun komento odottaa palvelinta. Komennon tulos menee
+# stdoutiin kuten ennen. Animaatio menee stderr:iin, joten kaapattu tulos ei sotkeydu.
+odota() {
+    local teksti=$1 tulos tila i=0 status
+    local kehykset=(⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏)
+    shift
+    if [[ ! -t 2 ]]; then
+        "$@"
+        return
+    fi
+    tulos=$(mktemp)
+    tila=$(mktemp)
+    ("$@" >"$tulos" && echo 0 >"$tila" || echo $? >"$tila") &
+    # Animaatio näkyy vähintään sekunnin, ettei näkymä vilku, kun vastaus tulee nopeasti.
+    while [[ ! -s $tila ]] || (( i < 10 )); do
+        printf '\r  %s %s' "${kehykset[i % ${#kehykset[@]}]}" "$teksti" >&2
+        i=$((i + 1))
+        sleep 0.1
+    done
+    status=$(cat "$tila")
+    printf '\r\033[K' >&2
+    cat "$tulos"
+    rm -f "$tulos" "$tila"
+    return "$status"
+}
+
+# Kirjautuu Portieerin tilille. Argumentit: käyttäjä ja salasana.
+kirjaudu_botti() {
+    printf '{"type":"m.login.password","identifier":{"type":"m.id.user","user":"%s"},"password":"%s","initial_device_display_name":"Portieeri · %s"}' \
+        "$(json "$1")" "$(json "$2")" "$(json "$PROJEKTI")" |
+        curl -s -X POST "$HS/_matrix/client/v3/login" -H "Content-Type: application/json" --data @-
+}
+
+# Palvelinkutsu animaatiolla. Varsinainen kutsu on matrix_suora.
+matrix() { odota "Odotetaan palvelinta" matrix_suora "$@"; }
+
+matrix_suora() {
     local metodi=$1 polku=$2 data=${3-}
     local args=(-s -X "$metodi" "$HS$polku")
     if [[ -n $data ]]; then
@@ -168,9 +207,117 @@ portieerin_kaavio() {
 KAAVIO
 }
 
-# Reitittäjän asetustiedosto luodaan tyhjänä, jos sitä ei vielä ole.
+# Reitittäjän salaisuudet luodaan pohjasta, jos tiedostoa ei vielä ole.
 varmista_reitittaja() {
-    [[ -f $REITITTAJA_ENV ]] || : >"$REITITTAJA_ENV"
+    [[ -f $REITITTAJA_ENV ]] || cat >"$REITITTAJA_ENV" <<'POHJA'
+# Reitittäjän salaisuudet. Agentti ei näe tätä tiedostoa.
+# Lisää arvo yhtäsuuruusmerkin perään. Tyhjä arvo tarkoittaa, ettei
+# salaisuutta ole asetettu. Ohje: reitittaja/README.md
+
+# Mistral Vibe: https://console.mistral.ai/api-keys
+MISTRAL_API_KEY=
+
+# git pull ja push sekä GitHubin rajapinta. Fine-grained token, rajattu
+# projektin repoihin: https://github.com/settings/personal-access-tokens
+GITHUB_TOKEN=
+POHJA
+}
+
+# Kirjoittaa salaisuuden reitittaja/.env-tiedostoon: korvaa rivin NIMI= tai
+# lisää sen loppuun. Arvo välitetään ympäristömuuttujana, jotta sen merkit
+# eivät sotke awkia eikä arvo näy prosessilistassa.
+tallenna_salaisuus() {
+    local tilapainen
+    tilapainen=$(mktemp "$REITITTAJA_ENV.XXXXXX")
+    ARVO=$2 awk -v nimi="$1" '
+        BEGIN { rivi = nimi "=" ENVIRON["ARVO"] }
+        index($0, nimi "=") == 1 { print rivi; loytyi = 1; next }
+        { print }
+        END { if (!loytyi) print rivi }' "$REITITTAJA_ENV" >"$tilapainen"
+    mv "$tilapainen" "$REITITTAJA_ENV"
+}
+
+# HTTP-tila kutsulle, jossa tunnus annetaan curlille syötteenä (ei prosessilistaan).
+# tarkista_tunnus 'header = "Authorization: Bearer X"' osoite
+tarkista_tunnus() {
+    printf '%s\n' "$1" | curl -s -o /dev/null -w '%{http_code}' --max-time 15 -K - "$2" || true
+}
+
+# Projektin GitHub-repo muodossa omistaja/repo, jos origin on GitHubissa.
+# Tyhjä, jos originia ei ole. sed -E toimii sekä Macilla että Linuxissa.
+github_repo() {
+    { git -C "$HAKEMISTO/../.." remote get-url origin 2>/dev/null || true; } |
+        sed -nE 's#^(https://github\.com/|git@github\.com:)([^/]+/[^/]+)$#\2#p' |
+        sed 's/\.git$//'
+}
+
+# Kysyy salaisuuden piilotettuna. Tyhjä vastaus ohittaa. Asettaa muuttujan UUSI.
+kysy_salaisuus() {
+    local nimi=$1 kuvaus=$2 vastaus
+    UUSI=""
+    if grep -q "^$nimi=." "$REITITTAJA_ENV"; then
+        read -rp "  $kuvaus on jo tallennettu. Vaihdetaanko? (k/E) " vastaus
+        [[ $vastaus == [kK] ]] || return 0
+    fi
+    read -rsp "  $kuvaus (liitä ja paina Enter, pelkkä Enter ohittaa): " UUSI
+    echo
+    UUSI=${UUSI//[[:space:]]/}
+}
+
+# Kysyy Reitittäjän salaisuudet ja tarkistaa ne. Kaikki on vapaaehtoista.
+reitittajan_salaisuudet() {
+    local tila repo
+    varmista_reitittaja
+    tyhjenna
+    otsikko "Reitittäjän salaisuudet"
+    ohje "Reitittäjä lisää nämä agentin kutsuihin. Agentti ei näe niitä."
+    ohje "Voit ohittaa kunkin painamalla Enter ja lisätä sen myöhemmin ajamalla"
+    ohje "tämän skriptin uudelleen tai kirjoittamalla sen tiedostoon reitittaja/.env."
+
+    alaotsikko "Mistral Vibe"
+    toimi "Luo API-avain: https://console.mistral.ai/api-keys"
+    kysy_salaisuus MISTRAL_API_KEY "Mistralin API-avain"
+    if [[ -n $UUSI ]]; then
+        tila=$(odota "Tarkistetaan tunnusta" tarkista_tunnus "header =\"Authorization: Bearer $UUSI\"" \
+            https://api.mistral.ai/v1/models)
+        case $tila in
+        200) onnistui "Avain toimii." ;;
+        401) varoitus "Mistral ei hyväksynyt avainta. Tarkista, että kopioit sen kokonaan." ;;
+        *) varoitus "Avainta ei voitu tarkistaa (tila ${tila:-ei yhteyttä})." ;;
+        esac
+        tallenna_salaisuus MISTRAL_API_KEY "$UUSI"
+        onnistui "Mistralin avain tallennettu."
+    fi
+
+    alaotsikko "GitHub (git pull ja push)"
+    repo=$(github_repo)
+    toimi "Luo fine-grained token: https://github.com/settings/personal-access-tokens/new" \
+        "• Resource owner: repon omistaja${repo:+ (${repo%%/*})}" \
+        "• Repository access: Only select repositories → ${repo:-projektin repo}" \
+        "• Permissions: lisää Contents ja valitse Read and write." \
+        "  Oletus on No access, ja silloin git antaa virheen 403." \
+        "• Generate token ja kopioi token (alkaa github_pat_)."
+    kysy_salaisuus GITHUB_TOKEN "GitHub-token"
+    if [[ -n $UUSI ]]; then
+        if [[ -n $repo ]]; then
+            tila=$(odota "Tarkistetaan tunnusta" tarkista_tunnus "user =\"x-access-token:$UUSI\"" \
+                "https://github.com/$repo.git/info/refs?service=git-upload-pack")
+            case $tila in
+            200) onnistui "Token pääsee repoon $repo." ;;
+            401) varoitus "GitHub ei hyväksynyt tokenia. Tarkista, että kopioit sen kokonaan." ;;
+            403 | 404)
+                varoitus "Token ei pääse repoon $repo."
+                ohje "Tarkista tokenin asetuksista, että repo on valittu ja Contents-oikeus"
+                ohje "on Read and write. Tokenia ei tarvitse vaihtaa korjauksen jälkeen."
+                ;;
+            *) varoitus "Tokenia ei voitu tarkistaa (tila ${tila:-ei yhteyttä})." ;;
+            esac
+        fi
+        tallenna_salaisuus GITHUB_TOKEN "$UUSI"
+        onnistui "GitHub-token tallennettu."
+    fi
+    echo
+    jatka
 }
 
 # Palauttaa onnistumisen, jos asetukset ovat olemassa ja täydelliset.
@@ -182,6 +329,30 @@ asetukset_kunnossa() {
         grep -q '^MATRIX_ROOM_ID=.' "$PORTIEERI_ENV" ;;
     *) return 1 ;;
     esac
+}
+
+# Palauttaa onnistumisen, jos portieeri/.env on kopioitu toisesta projektista:
+# tämän projektin botin tilaa (portieeri/data/avaimet) ei vielä ole, mutta
+# botin laitteella on jo salausavaimet palvelimella. Laitteen avaimet ovat
+# toisen projektin portieeri/data/-kansiossa, joten salaus ei toimisi.
+# Epävarmassa tilanteessa (ei Dockeria, ei yhteyttä) palautetaan
+# epäonnistuminen, jotta käynnistys ei esty turhaan.
+portieeri_kopioitu() {
+    local hs tunniste botti laite vastaus
+    [[ $(sed -n 's/^PORTIEERI_KAYTOSSA=//p' "$PORTIEERI_ENV") == 1 ]] || return 1
+    docker info >/dev/null 2>&1 || return 1
+    [[ -e $PORTIEERI_DATA/avaimet ]] && return 1
+    hs=$(sed -n 's/^MATRIX_HOMESERVER=//p' "$PORTIEERI_ENV")
+    tunniste=$(sed -n 's/^MATRIX_ACCESS_TOKEN=//p' "$PORTIEERI_ENV")
+    botti=$(sed -n 's/^MATRIX_USER_ID=//p' "$PORTIEERI_ENV")
+    laite=$(sed -n 's/^MATRIX_DEVICE_ID=//p' "$PORTIEERI_ENV")
+    [[ -n $hs && -n $laite ]] || return 1
+    # Tunniste annetaan curlille syötteenä, jotta se ei näy prosessilistassa.
+    vastaus=$(printf 'header = "Authorization: Bearer %s"\n' "$tunniste" |
+        curl -s --max-time 10 -K - -X POST -H "Content-Type: application/json" \
+            -d "$(printf '{"device_keys":{"%s":["%s"]}}' "$(json "$botti")" "$(json "$laite")")" \
+            "$hs/_matrix/client/v3/keys/query" || true)
+    [[ $vastaus == *"\"$laite\""* ]]
 }
 
 # Kirjoittaa Composelle projektin nimen ja työtilan kansion. Tiedosto
@@ -201,11 +372,27 @@ kirjoita_compose_env() {
 }
 kirjoita_compose_env
 
+# Botin tila (avaimet, ristiinvahvistus) elää tässä kansiossa. Docker ei saa
+# luoda sitä juurena, jotta käyttäjä voi kopioida ristiinvahvistuksen.
+mkdir -p -m 700 "$PORTIEERI_DATA"
+
 # --- Tarkistustila --------------------------------------------------------
 case ${1-} in
 "") ;;
 --tarkista)
     if asetukset_kunnossa; then
+        if portieeri_kopioitu; then
+            otsikko "Portieerin asetukset on kopioitu toisesta projektista"
+            virhe "Botin laite on jo käytössä toisessa projektissa, eikä salaus toimi"
+            virhe "kahdessa projektissa yhtä aikaa."
+            toimi "Poista tiedosto .devcontainer/verkon-suojakerrokset/portieeri/.env" \
+                "ja aja projektikansiossa Macin tai Linuxin terminaalissa:" \
+                "bash .devcontainer/verkon-suojakerrokset/alusta.sh"
+            ohje "Kirjaudu samalla Portieerin tilillä. Alustus luo tälle projektille"
+            ohje "oman laitteen ja uuden keskustelun. Reitittäjän avaimet säilyvät."
+            echo
+            exit 1
+        fi
         exit 0
     fi
     otsikko "Verkon suojakerroksia ei ole vielä alustettu"
@@ -238,6 +425,7 @@ ohje "3. Kutsu jatkaa API-palveluun, ja vastaus palaa konttiin."
 ohje "4. Avain ei näy kontissa missään vaiheessa."
 echo
 jatka
+reitittajan_salaisuudet
 
 tyhjenna
 otsikko "Näin Portieeri toimii"
@@ -306,10 +494,10 @@ jatka
 echo
 read -rp "  Mille palvelimelle loit tilin? [matrix.org] " PALVELIN
 PALVELIN=${PALVELIN:-matrix.org}
-HS=$(palvelimen_osoite "$(curl -s "https://$PALVELIN/.well-known/matrix/client" || true)")
+HS=$(palvelimen_osoite "$(odota "Etsitään palvelinta" curl -s "https://$PALVELIN/.well-known/matrix/client" || true)")
 HS=${HS:-https://$PALVELIN}
 HS=${HS%/}
-if ! curl -sf "$HS/_matrix/client/versions" >/dev/null; then
+if ! odota "Tarkistetaan palvelinta" curl -sf "$HS/_matrix/client/versions" >/dev/null; then
     virhe "Palvelimeen $HS ei saatu yhteyttä. Tarkista nimi ja verkkoyhteys."
     exit 1
 fi
@@ -317,9 +505,71 @@ onnistui "Palvelin löytyi: $HS"
 kysy_oma_id
 onnistui "Tunnuksesi on $OMA_ID"
 
+# Lukee syötteen piilotettuna. Jokainen merkki näkyy tähtenä. Enter päättää.
+# Askelpalautin poistaa edellisen merkin. Tulos: PIILOTETTU.
+lue_piilotettu() {
+    local syote="" merkki
+    while IFS= read -rsn1 merkki; do
+        if [[ -z $merkki ]]; then break; fi
+        if [[ $merkki == $'\177' || $merkki == $'\b' ]]; then
+            if [[ -n $syote ]]; then
+                syote=${syote%?}
+                printf '\b \b'
+            fi
+            continue
+        fi
+        syote+=$merkki
+        printf '*'
+    done
+    echo
+    PIILOTETTU=$syote
+}
+
+# Ristiinvahvistuksen muoto: JSON-objekti, jossa ovat master, self_signing ja user_signing.
+tarkista_ristiinvahvistus() {
+    local s=$1
+    [[ $s == \{*\} ]] || return 1
+    [[ $s == *'"master"'* && $s == *'"self_signing"'* && $s == *'"user_signing"'* ]]
+}
+
+# Kysyy ristiinvahvistuksen sisällön ja tallentaa sen botin tilaan. Jos tiedosto on jo,
+# sitä ei korvata. Ristiinvahvistus estää tilin identiteetin nollauspyynnön.
+tuo_ristiinvahvistus() {
+    local kohde="$PORTIEERI_DATA/ristiinvahvistus.json"
+    mkdir -p -m 700 "$PORTIEERI_DATA"
+    if [[ -e $kohde ]]; then
+        onnistui "Ristiinvahvistus on jo tallennettu tähän projektiin."
+        return
+    fi
+    echo
+    ohje "Jos sama Portieerin tili on käytössä toisessa projektissa, liitä sen"
+    printf '  %s%s%s-tiedoston sisältö. Ilman sitä\n' "$LIHAVA$KELTAINEN" "portieeri/data/ristiinvahvistus.json" "$NOLLAA"
+    ohje "FluffyChat voi pyytää tilin identiteetin nollausta."
+    ohje "Sisältö näkyy tähtinä. Enter ohittaa."
+    printf '  Liitä sisältö: '
+    lue_piilotettu
+    if [[ -z $PIILOTETTU ]]; then
+        varoitus "Ohitettiin. Kopioi tiedosto myöhemmin ennen kontin käynnistämistä."
+        return
+    fi
+    if ! tarkista_ristiinvahvistus "$PIILOTETTU"; then
+        virhe "Sisältö ei näytä ristiinvahvistukselta. Sen pitää alkaa { ja sisältää"
+        virhe "kentät master, self_signing ja user_signing. Ajoa alusta.sh uudelleen."
+        return
+    fi
+    ( umask 077; printf '%s\n' "$PIILOTETTU" >"$kohde" )
+    PIILOTETTU=""
+    onnistui "Ristiinvahvistus tallennettu."
+}
+
 # --- Vaihe 3 -------------------------------------------------------------
 vaihe 3 "Luo Portieerille oma tili"
 ohje "Portieeri tarvitsee oman tilin, jotta se voi lähettää sinulle kyselyjä."
+echo
+toimi "Jos sinulla on jo Portieerin tili toisesta projektista, ohita tilin luonti" \
+    "ja kirjaudu alla samalla tilillä. Jokainen projekti saa tilille oman" \
+    "laitteen ja oman keskustelun."
+echo
 ohje "Luo tili palvelimen tilisivulla, älä Elementissä tai FluffyChatissa."
 ohje "Sovellukset luovat tilille omat salausavaimet, jotka pitäisi myöhemmin"
 ohje "nollata."
@@ -343,9 +593,7 @@ while true; do
     BOT=${BOT:-$OMA_NIMI-portieeri}
     read -rsp "  Portieerin salasana (ei näy kirjoitettaessa): " SALASANA
     echo
-    VASTAUS=$(printf '{"type":"m.login.password","identifier":{"type":"m.id.user","user":"%s"},"password":"%s","initial_device_display_name":"Portieeri · %s"}' \
-        "$(json "$BOT")" "$(json "$SALASANA")" "$(json "$PROJEKTI")" |
-        curl -s -X POST "$HS/_matrix/client/v3/login" -H "Content-Type: application/json" --data @-)
+    VASTAUS=$(odota "Kirjaudutaan Portieerin tilille" kirjaudu_botti "$BOT" "$SALASANA")
     TOKEN=$(kentta access_token "$VASTAUS")
     [[ -n $TOKEN ]] && break
     virhe "Kirjautuminen epäonnistui: $(kentta error "$VASTAUS"). Yritä uudelleen."
@@ -354,11 +602,14 @@ unset SALASANA
 BOT_ID=$(kentta user_id "$VASTAUS")
 LAITE=$(kentta device_id "$VASTAUS")
 onnistui "Portieeri kirjautui tunnuksella $BOT_ID"
+tuo_ristiinvahvistus
 
 # Näyttönimi asetetaan sekä tilille että myöhemmin keskusteluun. Keskustelukohtainen
 # nimi pitää kunkin projektin nimen ennallaan, vaikka sama botti olisi monessa projektissa.
-read -rp "  Portieerin näyttönimi FluffyChatissa [Portieeri]: " NAYTTONIMI
-NAYTTONIMI=${NAYTTONIMI:-Portieeri}
+# Oletuksena näytetään tilin nykyinen näyttönimi, jos sellainen on jo asetettu.
+NYKYINEN_NIMI=$(kentta displayname "$(matrix GET "/_matrix/client/v3/profile/$(url "$BOT_ID")")")
+read -rp "  Portieerin näyttönimi FluffyChatissa [${NYKYINEN_NIMI:-Portieeri}]: " NAYTTONIMI
+NAYTTONIMI=${NAYTTONIMI:-${NYKYINEN_NIMI:-Portieeri}}
 matrix PUT "/_matrix/client/v3/profile/$(url "$BOT_ID")/displayname" \
     "$(printf '{"displayname":"%s"}' "$(json "$NAYTTONIMI")")" >/dev/null || true
 onnistui "Portieeri näkyy nimellä $NAYTTONIMI"
@@ -381,31 +632,123 @@ done
 # --- Vaihe 4 -------------------------------------------------------------
 vaihe 4 "Yhdistä Portieeri puhelimeesi"
 OLETUSNIMI="Portieeri · $PROJEKTI"
-read -rp "  Keskustelun nimi FluffyChatissa [$OLETUSNIMI]: " KESKUSTELU
-KESKUSTELU=${KESKUSTELU:-$OLETUSNIMI}
-DATA=$(printf '{"name":"%s","preset":"private_chat","is_direct":true,"invite":["%s"],"initial_state":[{"type":"m.room.encryption","state_key":"","content":{"algorithm":"m.megolm.v1.aes-sha2"}}]}' \
-    "$(json "$KESKUSTELU")" "$(json "$OMA_ID")")
-VASTAUS=$(matrix POST /_matrix/client/v3/createRoom "$DATA")
-HUONE=$(kentta room_id "$VASTAUS")
-if [[ -z $HUONE ]]; then
-    virhe "Keskustelun luonti epäonnistui: $(kentta error "$VASTAUS")"
-    exit 1
+# Palvelin palauttaa nimen JSON-muodossa, jossa · on ·, joten vertailu tehdään siihen.
+OLETUSNIMI_JSON="Portieeri \\u00b7 $PROJEKTI"
+# Nuolilla ↑ ja ↓ valittava lista. Enter vahvistaa. Tulos: VALINTA (0-alkuinen).
+# Ilman terminaalia kysytään numero.
+valitse() {
+    local n=${#VAIHTOEHDOT[@]} valittu=0 i avain rest
+    if [[ ! -t 0 ]]; then
+        for ((i = 0; i < n; i++)); do printf '  %d) %s\n' $((i + 1)) "${VAIHTOEHDOT[i]}"; done
+        read -rp "  Valitse numero: " avain
+        if [[ $avain =~ ^[0-9]+$ ]] && ((avain >= 1 && avain <= n)); then
+            VALINTA=$((avain - 1))
+            return
+        fi
+        virhe "Virheellinen valinta."
+        exit 1
+    fi
+    ohje "Valitse nuolilla ↑ ↓ ja vahvista Enterillä."
+    while true; do
+        for ((i = 0; i < n; i++)); do
+            if ((i == valittu)); then
+                printf '  \033[7m> %s \033[0m\033[K\n' "${VAIHTOEHDOT[i]}"
+            else
+                printf '    %s\033[K\n' "${VAIHTOEHDOT[i]}"
+            fi
+        done
+        IFS= read -rsn1 avain
+        if [[ $avain == $'\e' ]]; then
+            IFS= read -rsn2 -t 1 rest || true
+            avain=$avain$rest
+        fi
+        case $avain in
+        $'\e[A')
+            if ((valittu > 0)); then valittu=$((valittu - 1)); fi
+            ;;
+        $'\e[B')
+            if ((valittu < n - 1)); then valittu=$((valittu + 1)); fi
+            ;;
+        '') break ;;
+        esac
+        printf '\033[%dA' "$n"
+    done
+    VALINTA=$valittu
+}
+
+# Muuntaa palvelimen JSON-koodatut kirjaimet luettaviksi.
+nayta_nimi() {
+    local n=$1 pari
+    for pari in $'\\u00b7 ·' $'\\u00e4 ä' $'\\u00f6 ö' $'\\u00e5 å' $'\\u00c4 Ä' $'\\u00d6 Ö' $'\\u00c5 Å'; do
+        n=${n//"${pari%% *}"/"${pari#* }"}
+    done
+    printf '%s' "${n:-(nimetön)}"
+}
+
+# Kerätään keskustelut, joihin käyttäjä kuuluu. Oman projektin keskustelu on ensin.
+KAIKKI_ID=()
+KAIKKI_NIMI=()
+for RID in $(matrix GET /_matrix/client/v3/joined_rooms | tr -d '\n' | grep -o '![^"]*' || true); do
+    grep -qF "\"$OMA_ID\"" <<<"$(matrix GET "/_matrix/client/v3/rooms/$(url "$RID")/joined_members")" || continue
+    KAIKKI_ID+=("$RID")
+    KAIKKI_NIMI+=("$(kentta name "$(matrix GET "/_matrix/client/v3/rooms/$(url "$RID")/state/m.room.name")")")
+done
+JARJ=()
+for ((i = 0; i < ${#KAIKKI_ID[@]}; i++)); do
+    if [[ ${KAIKKI_NIMI[i]} == "$OLETUSNIMI_JSON" ]]; then JARJ+=("$i"); fi
+done
+for ((i = 0; i < ${#KAIKKI_ID[@]}; i++)); do
+    if [[ ${KAIKKI_NIMI[i]} != "$OLETUSNIMI_JSON" ]]; then JARJ+=("$i"); fi
+done
+VAIHTOEHDOT=()
+JARJ_ID=()
+for ((k = 0; k < ${#JARJ[@]}; k++)); do
+    i=${JARJ[k]}
+    nimi=$(nayta_nimi "${KAIKKI_NIMI[i]}")
+    if [[ ${KAIKKI_NIMI[i]} == "$OLETUSNIMI_JSON" ]]; then nimi="$nimi (tämä projekti)"; fi
+    JARJ_ID+=("${KAIKKI_ID[i]}")
+    VAIHTOEHDOT+=("$nimi")
+done
+
+HUONE=""
+HUONENIMI=""
+if ((${#VAIHTOEHDOT[@]} > 0)); then
+    VAIHTOEHDOT+=("Luo uusi keskustelu")
+    echo
+    valitse
+    if ((VALINTA < ${#JARJ_ID[@]})); then
+        HUONE=${JARJ_ID[VALINTA]}
+        HUONENIMI=${VAIHTOEHDOT[VALINTA]}
+    fi
 fi
-matrix PUT "/_matrix/client/v3/rooms/$(url "$HUONE")/state/m.room.member/$(url "$BOT_ID")" \
-    "$(printf '{"membership":"join","displayname":"%s"}' "$(json "$NAYTTONIMI")")" >/dev/null || true
-onnistui "Salattu keskustelu luotu."
-echo
-toimi "Avaa FluffyChat. Sinulle on tullut kutsu keskusteluun $KESKUSTELU." \
-    "Hyväksy kutsu."
-echo
-printf '  %sOdotetaan hyväksyntää%s' "$HIMMEA" "$NOLLAA"
+if [[ -n $HUONE ]]; then
+    onnistui "Käytetään keskustelua: $HUONENIMI"
+else
+    read -rp "  Keskustelun nimi FluffyChatissa [$OLETUSNIMI]: " KESKUSTELU
+    KESKUSTELU=${KESKUSTELU:-$OLETUSNIMI}
+    DATA=$(printf '{"name":"%s","preset":"private_chat","is_direct":true,"invite":["%s"],"initial_state":[{"type":"m.room.encryption","state_key":"","content":{"algorithm":"m.megolm.v1.aes-sha2"}}]}' \
+        "$(json "$KESKUSTELU")" "$(json "$OMA_ID")")
+    VASTAUS=$(matrix POST /_matrix/client/v3/createRoom "$DATA")
+    HUONE=$(kentta room_id "$VASTAUS")
+    if [[ -z $HUONE ]]; then
+        virhe "Keskustelun luonti epäonnistui: $(kentta error "$VASTAUS")"
+        exit 1
+    fi
+    matrix PUT "/_matrix/client/v3/rooms/$(url "$HUONE")/state/m.room.member/$(url "$BOT_ID")" \
+        "$(printf '{"membership":"join","displayname":"%s"}' "$(json "$NAYTTONIMI")")" >/dev/null || true
+    onnistui "Salattu keskustelu luotu."
+    echo
+    toimi "Avaa FluffyChat. Sinulle on tullut kutsu keskusteluun $KESKUSTELU." \
+        "Hyväksy kutsu."
+    echo
+    printf '  %sOdotetaan hyväksyntää%s' "$HIMMEA" "$NOLLAA"
+fi
 while true; do
     for _ in $(seq 1 100); do
         if matrix GET "/_matrix/client/v3/rooms/$(url "$HUONE")/joined_members" | grep -qF "\"$OMA_ID\""; then
             break 2
         fi
-        printf '.'
-        sleep 3
+        odota "Odotetaan, että kutsu hyväksytään" sleep 3 >/dev/null
     done
     echo
     read -rp "  Kutsua ei ole vielä hyväksytty. Odotetaanko lisää? (K/e) " vastaus

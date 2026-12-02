@@ -23,6 +23,10 @@ Portieeri rajoittaa agentin kontin verkkoyhteyksiä. Kaikki agentin liikenne ulo
 
 Portieeri otetaan käyttöön skriptillä `alusta.sh` (ks. [pää-README](../../../README.md)). Se on valinnainen: jos se ei ole käytössä, kaikki yhteydet päästetään läpi.
 
+**Yksi projekti, yksi laite.** Jokainen projekti alustetaan omalla `alusta.sh`-ajollaan. Samaa Portieerin tiliä voi käyttää kaikissa projekteissa: alustus luo tilille projektikohtaisen laitteen ja keskustelun. Tiedostoa `portieeri/.env` ei voi kopioida toiseen projektiin, koska laitteen salausavaimet ovat projektin kansiossa `portieeri/data/` eivätkä siirry tiedoston mukana. Jos tiedosto on kopioitu, kontin käynnistys pysähtyy ja neuvoo alustamaan Portieerin uudelleen. Reitittäjän `.env`-tiedoston voi kopioida.
+
+Ristiinvahvistuksen `portieeri/data/ristiinvahvistus.json` voi kopioida toiseen projektiin, jotta uusi projekti ei pyydä tilin identiteetin nollausta. Älä kopioi kansiota `portieeri/data/avaimet/`, koska se sisältää laitteen avaimet.
+
 ## Tiedostot
 
 | Tiedosto | Tehtävä |
