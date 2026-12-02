@@ -12,7 +12,7 @@
 #
 # Jos kohde on sekä sallittu että estetty, esto voittaa, vaikka säännöt
 # olisivat eri tiedostoissa. Muutokset tulevat voimaan minuutin kuluessa.
- 
+
 # --- Sallitut ----------------------------------------------------------
 
 # Claude Code
@@ -37,12 +37,6 @@ salli  github.com
 salli  api.github.com
 salli  raw.githubusercontent.com
 salli  codeload.github.com
-
-# VS Code -laajennukset
-estä  marketplace.visualstudio.com
-estä  .gallery.vsassets.io
-estä  .gallerycdn.vsassets.io
-estä  main.vscode-cdn.net
 
 # Varmenteiden sulkulistat (laajennusten allekirjoitusten tarkistus)
 salli  crl3.digicert.com
@@ -78,9 +72,13 @@ estä   .webhook.site
 estä   .ngrok.io
 estä   .ngrok-free.app
 
-# VS Code Github Copilot
-estä    exp.individual.githubcopilot.com
-estä    api.individual.githubcopilot.com
+# VS Code -laajennukset ja GitHub Copilot
+estä   marketplace.visualstudio.com
+estä   .gallery.vsassets.io
+estä   .gallerycdn.vsassets.io
+estä   main.vscode-cdn.net
+estä   exp.individual.githubcopilot.com
+estä   api.individual.githubcopilot.com
 
 # Käyttötilastot ja kokeilupalvelut. Niiden estäminen ei vaikuta toimintaan.
 estä   mobile.events.data.microsoft.com
