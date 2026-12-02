@@ -292,8 +292,8 @@ reitittajan_salaisuudet() {
     alaotsikko "GitHub (git pull ja push)"
     repo=$(github_repo)
     toimi "Luo fine-grained token: https://github.com/settings/personal-access-tokens/new" \
-        "• Resource owner: repon omistaja${repo:+ (${repo%%/*})}" \
-        "• Repository access: Only select repositories → ${repo:-projektin repo}" \
+        "• Resource owner: valitse tili tai organisaatio, jonka alla repo on" \
+        "• Repository access: Only select repositories → valitse repo: ${repo:-projektin repo}" \
         "• Permissions: lisää Contents ja valitse Read and write." \
         "  Oletus on No access, ja silloin git antaa virheen 403." \
         "• Generate token ja kopioi token (alkaa github_pat_)."
