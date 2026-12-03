@@ -2,27 +2,22 @@
 
 Agenttista ohjelmointia varten rakennettu kehitysympäristö, joka hyödyntää VS Code Dev Containersia. Tekoälyn pääsy rajoittuu kontin sisälle, ja työskentely-ympäristö on selkeästi eriytetty muusta järjestelmästä.
 
-## Kansiorakenne
+Oma sovelluksesi tulee `project/`-kansioon. Agentti näkee koneeltasi vain sen.
 
-```
-/
-├── .devcontainer/
-│   ├── perus/                   # Perus: kontti, joka näkee koneeltasi vain project/-kansion
-│   └── verkon-suojakerrokset/   # Verkon suojakerrokset: kontti, Portieeri ja Reitittäjä
-│       ├── agentti/             # Agentin kontti ja VS Coden siltojen sulku (kovennus.sh), myös Perus käyttää
-│       ├── alusta.sh            # Alustusskripti, aja ennen ensimmäistä käynnistystä
-│       ├── docker-compose.yml   # Konttien ja verkkojen määrittely
-│       ├── portieeri/           # Verkkoyhteyksien valvonta, ks. portieeri/README.md
-│       ├── reitittaja/          # API-avainten piilotus, ks. reitittaja/README.md
-│       └── saannot/             # Portieerin säännöt
-├── project/                     # Oma sovelluksesi
-└── README.md
-```
+## Kaksi konttivaihtoehtoa
 
-## Kaksi vaihtoehtoa
+### 1. Perus
 
-- **Perus:** agentti toimii kontissa ja näkee koneeltasi vain `project/`-kansion. Verkkoa ei rajoiteta, ja kontissa annetut avaimet ovat agentin luettavissa. Ei vaadi alustusta.
-- **Verkon suojakerrokset:** agentin kontilla ei ole suoraa yhteyttä ulos. Liikenne kulkee [Portieerin](.devcontainer/verkon-suojakerrokset/portieeri/README.md) kautta, joka kysyy uusista osoitteista luvan puhelimeesi. Portieeri on valinnainen. [Reitittäjä](.devcontainer/verkon-suojakerrokset/reitittaja/README.md) piilottaa API-avaimet ja tokenit agentilta. Agentti näkee repon juuresta vain `project/`-kansion, johon se voi kirjoittaa, ja kontin asetukset vain luku -tilassa.
+Agentti toimii kontissa ja näkee koneeltasi vain `project/`-kansion. Verkkoa ei rajoiteta, ja kontissa annetut avaimet ovat agentin luettavissa. Ei vaadi alustusta.
+
+### 2. Verkon suojakerrokset
+
+Agentin kontilla ei ole suoraa yhteyttä ulos. Agentti näkee repon juuresta vain `project/`-kansion, johon se voi kirjoittaa, ja kontin asetukset vain luku -tilassa.
+
+Kontti suojaa ympäristöäsi kahdella kerroksella:
+
+- [Reitittäjä](.devcontainer/verkon-suojakerrokset/reitittaja/README.md) pitää API-avaimet ja tokenit piilossa agentin kontilta. Se on aina käytössä. [Uuden rajapinnan](.devcontainer/verkon-suojakerrokset/reitittaja/README.md#uuden-rajapinnan-lisääminen) saa pyytämällä agentilta.
+- [Portieeri](.devcontainer/verkon-suojakerrokset/portieeri/README.md) rajoittaa agentin kontin verkkoyhteyksiä ja kysyy uusista osoitteista luvan puhelimeesi. Se on valinnainen.
 
 ## Käyttöönotto
 
@@ -113,8 +108,10 @@ Kontissa on valmiiksi asennettuna:
 Pyydä Claudea tai Mistral Vibeä luomaan peli:
 
 ```
-Luo ristinolla-peli project-kansioon ja porttiin 3000
+Tee ristinollapeli yhteen HTML-tiedostoon project-kansioon
 ```
+
+Avaa tiedosto selaimessa koneesi `project/`-kansiosta.
 
 ## Lisenssi ja vastuuvapaus
 
