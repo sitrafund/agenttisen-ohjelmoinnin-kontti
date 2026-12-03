@@ -84,14 +84,15 @@ def tarkista(kohde):
         return "OK", "Portieeri ei käytössä"
 
     suora_ip = ip_osoite(kohde)
-    if suora_ip:
-        suorat, kaikki = [suora_ip], [suora_ip]
-    else:
-        # Nimen osoitteet tarkistetaan, jotta paikalliseen verkkoon
-        # osoittava nimi ei pääse estettyjen osoitealueiden ohi.
-        suorat, kaikki = [], nimen_osoitteet(kohde)
+    suorat = [suora_ip] if suora_ip else []
 
-    paatos, saanto = saannot.tarkista(kohde, suorat, kaikki)
+    # Ensin ilman nimenratkaisua: agentti valitsee nimen, ja DNS-kysely veisi
+    # nimeen koodatun tiedon ulos ennen kuin kukaan on hyväksynyt kohdetta.
+    paatos, saanto = saannot.tarkista(kohde, suorat, suorat)
+    if paatos == "salli" and not suora_ip:
+        # Sallitun nimen osoitteet tarkistetaan, jotta paikalliseen verkkoon
+        # osoittava nimi ei pääse estettyjen osoitealueiden ohi.
+        paatos, saanto = saannot.tarkista(kohde, [], nimen_osoitteet(kohde))
     if paatos == "esta":
         return "ERR", f"estetty ({saanto.tiedosto} rivi {saanto.rivi})"
     if paatos == "salli":

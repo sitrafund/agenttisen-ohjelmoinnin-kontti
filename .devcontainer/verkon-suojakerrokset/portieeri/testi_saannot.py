@@ -121,6 +121,15 @@ assert [json.load(open(p))["kohde"] for p in pyynnot] == ["tuntematon.fi"]
 assert tarkistin("paha.fi%0asalli%20.com") == ["ERR"]
 assert len(glob.glob(os.path.join(s.PYYNNOT, "*.json"))) == 1
 
+# Nimeä ei ratkaista ennen kuin sallintasääntö osuu: DNS-kysely vuotaisi nimen ulos.
+import tarkistin as t  # noqa: E402
+ratkaistut = []
+t.nimen_osoitteet = lambda kohde: ratkaistut.append(kohde) or []
+assert t.tarkista("tuntematon.fi")[0] == "ERR"
+assert t.tarkista("paha.example.com")[0] == "ERR"
+assert ratkaistut == []
+assert t.tarkista("api.example.com")[0] == "OK" and ratkaistut == ["api.example.com"]
+
 # Pääkytkin pois: tarkistin päästää kaiken läpi, mutta Squidin estolistaan
 # kirjoitetaan silti estetyt verkot (paikallinen verkko pysyy suojattuna).
 os.environ["PORTIEERI_KAYTOSSA"] = "0"
