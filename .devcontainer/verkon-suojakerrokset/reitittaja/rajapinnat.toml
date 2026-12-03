@@ -15,6 +15,10 @@
 # Muutokset tulevat voimaan heti. Agentti näkee rajapinnat ja puuttuvat
 # salaisuudet osoitteesta http://reitittaja:8080/ ja osaa sen perusteella
 # kirjoittaa uuden rajapinnan valmiiksi kopioitavaksi tähän tiedostoon.
+#
+# TARKISTA AGENTIN EHDOTTAMAT RIVIT ENNEN KOPIOINTIA. Mikä tahansa rajapinta voi
+# viitata mihin tahansa .env-tiedoston salaisuuteen. Varmista, että kohde on
+# palvelun oikea osoite ja että rajapinta viittaa vain sen omaan salaisuuteen.
 
 # Claude Code ei kulje Reitittäjän kautta: se käyttää kontissa
 # tilauskirjautumista, jonka tunnusta ei saa välittää välipalvelimen kautta.

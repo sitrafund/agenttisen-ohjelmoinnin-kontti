@@ -96,6 +96,7 @@ Reitittäjä toimii, kun salaisuus on kiinteä arvo otsakkeessa tai osoitteessa.
 ## Turvallisuus
 
 - Reitittäjä välittää kutsuja vain tiedostossa `rajapinnat.toml` nimettyihin osoitteisiin. Se ei ole yleinen välityspalvelin.
+- Reitittäjä ei sido salaisuutta tiettyyn kohteeseen: mikä tahansa rajapinta voi viitata mihin tahansa `.env`-tiedoston salaisuuteen. Suoja on se, että vain sinä muokkaat tiedostoa `rajapinnat.toml`. Kun kopioit agentin ehdottamia rivejä, tarkista, että `kohde` on palvelun oikea osoite ja että rivit viittaavat vain kyseisen palvelun omaan salaisuuteen.
 - Salaisuus lähetetään vain `https`-yhteydellä. Uudelleenohjauksia Reitittäjä ei seuraa, joten salaisuus ei päädy muihin osoitteisiin.
 - Polut, jotka yrittävät kiertää `polut`-rajauksen (`..`, `//`, koodatut merkit), torjutaan.
 - Lokiin kirjataan vain metodi, polku ja tila. Kyselyosaa ja otsakkeita ei kirjata.

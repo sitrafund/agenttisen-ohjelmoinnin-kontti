@@ -15,6 +15,7 @@ Agentti ei voi muokata Reitittäjän tiedostoja. Agentti kirjoittaa luonnoksen, 
 Kirjoita kopiointiohjeet suoraan vastaukseesi, numeroituna, ja kerro seuraavat asiat:
 
 - Tiedostot asetetaan **isäntäkoneella, kontin ulkopuolella**. Devcontainerin VS Codessa `reitittaja/` ja `portieeri/` näkyvät tyhjinä.
+- Käyttäjän pitää tarkistaa rivit ennen kopiointia: `kohde` on palvelun oikea osoite, ja rivit viittaavat vain tämän palvelun omaan salaisuuteen. Älä koskaan viittaa toisen rajapinnan salaisuuteen.
 - Uudelleenkäynnistystä ei tarvita. Muutokset tulevat voimaan heti, ellei `reitittaja.py` ole muuttunut.
 - Jos rajapinta ei vastaa heti, kokeile uudelleen muutaman sekunnin kuluttua ja kerro sen jälkeen tulos.
 

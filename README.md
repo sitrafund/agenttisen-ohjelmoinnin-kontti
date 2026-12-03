@@ -100,7 +100,7 @@ Vibeen ei tällöin kirjauduta kontissa.
 
 **Claude Code on poikkeus.** Se ei kulje Reitittäjän kautta, vaan siihen kirjaudutaan kontissa kuten yllä. Clauden kirjautumistunnus tallentuu silloin agentin konttiin, ja agentti voi lukea sen.
 
-Uuden rajapinnan saat lisättyä pyytämällä agenttia: *"Lisää Reitittäjään OpenAI:n rajapinta."* Agentti antaa kopioitavat rivit, jotka lisäät Reitittäjän kansioon.
+Uuden rajapinnan saat lisättyä pyytämällä agenttia: *"Lisää Reitittäjään OpenAI:n rajapinta."* Agentti antaa kopioitavat rivit, jotka lisäät Reitittäjän kansioon. Lue rivit ennen kopiointia: tarkista, että `kohde` on palvelun oikea osoite ja että rivit viittaavat vain kyseisen palvelun omaan salaisuuteen. Rivi, jossa on esimerkiksi `${GITHUB_TOKEN}` ja vieras kohde, lähettäisi tokenisi sinne.
 
 ## Dev Container -ominaisuudet
 
