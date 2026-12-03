@@ -8,7 +8,7 @@ RUN apt-get update \
 
 # Matrix-kirjasto salaustuella (vodozemac) ja aikavyöhyketiedot sääntöjen
 # voimassaoloaikoja varten. Kevyessä imagessa niitä ei välttämättä ole.
-RUN pip install --no-cache-dir "matrix-nio[e2e]>=0.26" tzdata
+RUN pip install --no-cache-dir "matrix-nio[e2e]==0.26.0" tzdata
 
 COPY squid.conf /etc/squid/squid.conf
 COPY kaynnista.sh tarkistin.py saannot.py botti.py vahvistus.py /usr/local/bin/
