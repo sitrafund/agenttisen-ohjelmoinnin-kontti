@@ -9,7 +9,7 @@ Agenttista ohjelmointia varten rakennettu kehitysympäristö, joka hyödyntää 
 ├── .devcontainer/
 │   ├── perus/                   # Perus: pelkkä kehityskontti
 │   └── verkon-suojakerrokset/   # Verkon suojakerrokset: kontti, Portieeri ja Reitittäjä
-│       ├── agentti/             # Agentin kontti ja VS Coden siltojen sulku (kovennus.sh)
+│       ├── agentti/             # Agentin kontti ja VS Coden siltojen sulku (kovennus.sh), myös Perus käyttää
 │       ├── alusta.sh            # Alustusskripti, aja ennen ensimmäistä käynnistystä
 │       ├── docker-compose.yml   # Konttien ja verkkojen määrittely
 │       ├── portieeri/           # Verkkoyhteyksien valvonta, ks. portieeri/README.md
