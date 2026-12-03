@@ -10,8 +10,9 @@ __pycache__/
 # Mistral Vibe
 .vibe
 
-# Käyttäjän projekti
-project/
+# Käyttäjän projekti. Kansio itse on repossa (.gitkeep), koska kontit liittävät sen.
+project/*
+!project/.gitkeep
 
 # Ympäristötiedostot, myös verkon suojakerrosten asetukset ja salaisuudet
 .env

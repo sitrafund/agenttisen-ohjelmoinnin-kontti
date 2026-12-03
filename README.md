@@ -7,7 +7,7 @@ Agenttista ohjelmointia varten rakennettu kehitysympäristö, joka hyödyntää 
 ```
 /
 ├── .devcontainer/
-│   ├── perus/                   # Perus: pelkkä kehityskontti
+│   ├── perus/                   # Perus: kontti, joka näkee koneeltasi vain project/-kansion
 │   └── verkon-suojakerrokset/   # Verkon suojakerrokset: kontti, Portieeri ja Reitittäjä
 │       ├── agentti/             # Agentin kontti ja VS Coden siltojen sulku (kovennus.sh), myös Perus käyttää
 │       ├── alusta.sh            # Alustusskripti, aja ennen ensimmäistä käynnistystä
@@ -21,7 +21,7 @@ Agenttista ohjelmointia varten rakennettu kehitysympäristö, joka hyödyntää 
 
 ## Kaksi vaihtoehtoa
 
-- **Perus:** kehityskontti ilman verkon rajoituksia. Ei vaadi alustusta.
+- **Perus:** agentti toimii kontissa ja näkee koneeltasi vain `project/`-kansion. Verkkoa ei rajoiteta, ja kontissa annetut avaimet ovat agentin luettavissa. Ei vaadi alustusta.
 - **Verkon suojakerrokset:** agentin kontilla ei ole suoraa yhteyttä ulos. Liikenne kulkee [Portieerin](.devcontainer/verkon-suojakerrokset/portieeri/README.md) kautta, joka kysyy uusista osoitteista luvan puhelimeesi. Portieeri on valinnainen. [Reitittäjä](.devcontainer/verkon-suojakerrokset/reitittaja/README.md) piilottaa API-avaimet ja tokenit agentilta. Agentti näkee repon juuresta vain `project/`-kansion, johon se voi kirjoittaa, ja kontin asetukset vain luku -tilassa.
 
 ## Käyttöönotto
