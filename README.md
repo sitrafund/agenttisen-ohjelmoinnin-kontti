@@ -17,7 +17,7 @@ Agentin kontilla ei ole suoraa yhteyttä ulos. Agentti näkee repon juuresta vai
 Kontti suojaa ympäristöäsi kahdella kerroksella:
 
 - [Reitittäjä](.devcontainer/verkon-suojakerrokset/reitittaja/README.md) pitää API-avaimet ja tokenit piilossa agentin kontilta. Se on aina käytössä. [Uuden rajapinnan](.devcontainer/verkon-suojakerrokset/reitittaja/README.md#uuden-rajapinnan-lisääminen) saa pyytämällä agentilta.
-- [Portieeri](.devcontainer/verkon-suojakerrokset/portieeri/README.md) rajoittaa agentin kontin verkkoyhteyksiä ja kysyy uusista osoitteista luvan puhelimeesi. Se on valinnainen.
+- [Portieeri](.devcontainer/verkon-suojakerrokset/portieeri/README.md) rajoittaa agentin kontin verkkoyhteyksiä ja kysyy uusista osoitteista luvan puhelimesi kautta. Tässä käytetään [FluffyChat](https://fluffychat.im)-ohjelmaa sekä [Matrix](https://matrix.org)-verkkoa. Portieerin käyttöönotto on valinnaista.
 
 ## Käyttöönotto
 
