@@ -12,6 +12,8 @@ Kontti suojaa ympäristöäsi kahdella kerroksella:
 3. Kutsu jatkaa API-palveluun, ja vastaus palaa konttiin.
 4. Avain ei näy kontissa missään vaiheessa.
 
+Poikkeus on Claude Code: siihen kirjaudutaan kontissa, joten sen kirjautumistunnus on agentin kontissa ja agentin luettavissa.
+
 Tarkemmat tiedot ja avainten lisäys: [Reitittäjän README](reitittaja/README.md).
 
 ## Näin Portieeri toimii

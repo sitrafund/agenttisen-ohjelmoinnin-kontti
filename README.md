@@ -96,7 +96,9 @@ MISTRAL_API_KEY=...
 GITHUB_TOKEN=github_pat_...
 ```
 
-Vibeen ei tällöin kirjauduta kontissa. Claude Code ei kulje Reitittäjän kautta, vaan siihen kirjaudutaan kontissa kuten yllä.
+Vibeen ei tällöin kirjauduta kontissa.
+
+**Claude Code on poikkeus.** Se ei kulje Reitittäjän kautta, vaan siihen kirjaudutaan kontissa kuten yllä. Clauden kirjautumistunnus tallentuu silloin agentin konttiin, ja agentti voi lukea sen.
 
 Uuden rajapinnan saat lisättyä pyytämällä agenttia: *"Lisää Reitittäjään OpenAI:n rajapinta."* Agentti antaa kopioitavat rivit, jotka lisäät Reitittäjän kansioon.
 

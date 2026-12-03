@@ -17,7 +17,7 @@ Reitittäjä pitää API-avaimet ja tokenit piilossa agentin kontilta. Agentti l
 3. Kutsu jatkaa osoitteeseen `<kohde>/<polku>`, ja vastaus palaa agentille sellaisenaan, myös suoratoistettuna.
 4. Salaisuus ei näy agentin kontissa missään vaiheessa.
 
-Valmiina ovat Mistral Vibe (`mistral`), git pull ja push (`github`) sekä GitHubin REST-rajapinta (`github-api`). Agentin kontti on valmiiksi asetettu käyttämään niitä. Claude Code ei kulje Reitittäjän kautta: se käyttää kontissa tilauskirjautumista, jonka tunnusta Anthropicin käyttöehdot eivät salli välittää välipalvelimen kautta.
+Valmiina ovat Mistral Vibe (`mistral`), git pull ja push (`github`) sekä GitHubin REST-rajapinta (`github-api`). Agentin kontti on valmiiksi asetettu käyttämään niitä. Claude Code ei kulje Reitittäjän kautta: se käyttää kontissa tilauskirjautumista, jonka tunnusta Anthropicin käyttöehdot eivät salli välittää välipalvelimen kautta. Clauden tunnus on siksi agentin kontissa ja agentin luettavissa.
 
 ## Uuden rajapinnan lisääminen
 
