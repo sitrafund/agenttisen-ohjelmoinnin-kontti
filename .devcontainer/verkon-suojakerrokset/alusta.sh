@@ -278,9 +278,7 @@ reitittajan_salaisuudet() {
     varmista_reitittaja
     tyhjenna
     otsikko "Reitittäjän salaisuudet"
-    ohje "Reitittäjä lisää nämä agentin kutsuihin. Agentti ei näe niitä."
-    ohje "Voit ohittaa kunkin painamalla Enter ja lisätä sen myöhemmin ajamalla"
-    ohje "tämän skriptin uudelleen tai kirjoittamalla sen tiedostoon reitittaja/.env."
+    ohje "Agentti ei näe näitä. Enter ohittaa, ja voit lisätä avaimen myöhemmin."
 
     alaotsikko "Mistral Vibe"
     toimi "Luo API-avain: https://console.mistral.ai/api-keys"
@@ -300,11 +298,9 @@ reitittajan_salaisuudet() {
     alaotsikko "GitHub (git pull ja push)"
     repo=$(github_repo)
     toimi "Luo fine-grained token: https://github.com/settings/personal-access-tokens/new" \
-        "• Resource owner: valitse tili tai organisaatio, jonka alla repo on" \
-        "• Repository access: Only select repositories → valitse repo: ${repo:-projektin repo}" \
-        "• Permissions: lisää Contents ja valitse Read and write." \
-        "  Oletus on No access, ja silloin git antaa virheen 403." \
-        "• Generate token ja kopioi token (alkaa github_pat_)."
+        "• Resource owner: repon omistaja" \
+        "• Repository access: vain ${repo:-projektin repo}" \
+        "• Permissions: Contents → Read and write"
     kysy_salaisuus GITHUB_TOKEN "GitHub-token"
     if [[ -n $UUSI ]]; then
         if [[ -n $repo ]]; then
@@ -315,8 +311,7 @@ reitittajan_salaisuudet() {
             401) varoitus "GitHub ei hyväksynyt tokenia. Tarkista, että kopioit sen kokonaan." ;;
             403 | 404)
                 varoitus "Token ei pääse repoon $repo."
-                ohje "Tarkista tokenin asetuksista, että repo on valittu ja Contents-oikeus"
-                ohje "on Read and write. Tokenia ei tarvitse vaihtaa korjauksen jälkeen."
+                ohje "Korjaa tokenin asetuksista repo ja Contents-oikeus. Sama token käy."
                 ;;
             *) varoitus "Tokenia ei voitu tarkistaa (tila ${tila:-ei yhteyttä})." ;;
             esac
@@ -394,22 +389,20 @@ case ${1-} in
     if asetukset_kunnossa; then
         if portieeri_kopioitu; then
             otsikko "Portieerin asetukset on kopioitu toisesta projektista"
-            virhe "Botin laite on jo käytössä toisessa projektissa, eikä salaus toimi"
-            virhe "kahdessa projektissa yhtä aikaa."
-            toimi "Poista tiedosto .devcontainer/verkon-suojakerrokset/portieeri/.env" \
-                "ja aja projektikansiossa Macin tai Linuxin terminaalissa:" \
+            virhe "Samat asetukset eivät toimi kahdessa projektissa."
+            toimi "Poista .devcontainer/verkon-suojakerrokset/portieeri/.env" \
+                "ja aja projektikansiossa terminaalissa:" \
                 "bash .devcontainer/verkon-suojakerrokset/alusta.sh"
-            ohje "Kirjaudu samalla Portieerin tilillä. Alustus luo tälle projektille"
-            ohje "oman laitteen ja uuden keskustelun. Reitittäjän avaimet säilyvät."
+            ohje "Kirjaudu samalla Portieerin tilillä."
             echo
             exit 1
         fi
         exit 0
     fi
     otsikko "Verkon suojakerroksia ei ole vielä alustettu"
-    toimi "Aja projektikansiossa Macin tai Linuxin terminaalissa:" \
+    toimi "Aja projektikansiossa terminaalissa:" \
         "bash .devcontainer/verkon-suojakerrokset/alusta.sh"
-    toimi "Valitse sen jälkeen VS Codessa uudelleen Reopen in Container."
+    toimi "Valitse sitten VS Codessa Reopen in Container."
     echo
     exit 1
     ;;
@@ -424,36 +417,22 @@ command -v curl >/dev/null || { virhe "curl puuttuu. Asenna se ja aja skripti uu
 # --- Aloitus -------------------------------------------------------------
 tyhjenna
 otsikko "Verkon suojakerrokset · alustus"
-ohje "Kontti suojaa ympäristöäsi kahdella kerroksella:"
-ohje "• Reitittäjä pitää API-avaimet piilossa agentin kontilta. Se on aina käytössä."
-ohje "• Portieeri rajoittaa agentin kontin verkkoyhteyksiä. Se on valinnainen."
-
-alaotsikko "Näin Reitittäjä toimii"
+ohje "• Reitittäjä pitää API-avaimet piilossa agentilta. Aina käytössä."
+ohje "• Portieeri rajoittaa agentin verkkoyhteyksiä. Valinnainen."
 reitittajan_kaavio
-ohje "1. Agentin kontista lähtee API-kutsu Reitittäjälle ilman avainta."
-ohje "2. Reitittäjä lisää kutsuun oikean API-avaimen."
-ohje "3. Kutsu jatkaa API-palveluun, ja vastaus palaa konttiin."
-ohje "4. Avain ei näy kontissa missään vaiheessa."
+ohje "Reitittäjä lisää API-avaimen kutsuun, joten avain ei käy agentin kontissa."
 echo
 jatka
 reitittajan_salaisuudet
 
 tyhjenna
-otsikko "Näin Portieeri toimii"
-ohje "Portieeri rajoittaa agentin kontin verkkoyhteyksiä. Se on valinnainen."
+otsikko "Portieeri"
 portieerin_kaavio
-ohje "1. Agentin kontista yritetään ottaa yhteyttä johonkin verkkopalveluun."
-ohje "2. Portieeri tarkistaa säännöistä, onko osoite sallittu vai estetty."
-ohje "3. Sallittu yhteys jatkuu verkkopalveluun. Estetty pysähtyy Portieeriin."
-ohje "4. Uudesta osoitteesta Portieeri kysyy puhelimeesi:"
-ohje "   Salli 24h, Salli aina tai Estä."
-ohje "5. Vastauksesi tallentuu sääntöihin, eikä samaa osoitetta kysytä uudelleen."
-ohje "   Esto on voimassa, kunnes poistat sen."
+ohje "Uudesta osoitteesta Portieeri kysyy puhelimeesi: Salli 24h, Salli aina tai Estä."
 
 if [[ -f $PORTIEERI_ENV ]]; then
     echo
-    varoitus "Asetukset ovat jo olemassa."
-    ohje "Jos korvaat ne, nykyinen Portieeri kirjataan ulos ja alustus tehdään alusta."
+    varoitus "Portieerin asetukset ovat jo olemassa. Korvaaminen aloittaa alusta."
     read -rp "  ${LIHAVA}${PUNAINEN}Korvataanko asetukset? (k/E)${NOLLAA} " vastaus
     [[ $vastaus == [kK] ]] || exit 0
     # Vanha botin laite kirjataan ulos, jotta tilille ei jää ylimääräisiä laitteita.
@@ -471,10 +450,8 @@ if [[ $vastaus == [eE] ]]; then
     varmista_reitittaja
     tyhjenna
     otsikko "Valmis!"
-    ohje "Portieeri ei ole käytössä, joten agentin kontista voi ottaa yhteyttä"
-    ohje "mihin tahansa internetin osoitteeseen. Paikallinen verkko ja oma koneesi"
-    ohje "pysyvät estettyinä (saannot.txt:n estetyt IP-alueet). Voit ottaa Portieerin"
-    ohje "käyttöön myöhemmin ajamalla tämän skriptin uudelleen."
+    varoitus "Portieeri ei ole käytössä: agentti pääsee kaikkialle internetiin."
+    ohje "Paikallinen verkkosi pysyy estettynä. Käyttöön: aja tämä skripti uudelleen."
     echo
     toimi "Avaa projekti VS Codessa ja valitse" \
         "Reopen in Container → Verkon suojakerrokset."
@@ -484,23 +461,18 @@ fi
 
 # --- Vaihe 1 -------------------------------------------------------------
 vaihe 1 "Asenna FluffyChat puhelimeen"
-ohje "FluffyChat on Matrix-viestisovellus. Sillä hyväksyt agentin kontin"
-ohje "yhteyspyynnöt."
+ohje "FluffyChatilla hyväksyt agentin yhteyspyynnöt."
 echo
-toimi "Hae sovelluskaupasta FluffyChat ja asenna se." \
-    "iPhone: App Store, Android: Google Play"
+toimi "Asenna FluffyChat (App Store tai Google Play)."
 echo
 jatka
 
 # --- Vaihe 2 -------------------------------------------------------------
 vaihe 2 "Luo itsellesi Matrix-tili"
-ohje "Matrix-tili luodaan jollekin Matrix-palvelimelle. Suosittelemme matrix.orgia."
-ohje "Jos sinulla on jo Matrix-tili, voit käyttää sitä ja ohittaa tilin luonnin."
+ohje "Jos sinulla on jo Matrix-tili, käytä sitä."
 echo
-toimi "Avaa FluffyChat ja luo uusi tili palvelimelle matrix.org."
-toimi "Vahvista sähköpostiosoitteesi, jos palvelin pyytää sitä."
-toimi "Jos FluffyChat ehdottaa keskustelujen varmuuskopiota, ota se käyttöön" \
-    "ja tallenna palautusavain turvalliseen paikkaan."
+toimi "Luo FluffyChatissa tili palvelimelle matrix.org."
+toimi "Ota keskustelujen varmuuskopio käyttöön ja tallenna palautusavain."
 echo
 jatka
 echo
@@ -558,19 +530,15 @@ tuo_ristiinvahvistus() {
         return
     fi
     echo
-    ohje "Jos sama Portieerin tili on käytössä toisessa projektissa, liitä sen"
-    printf '  %s%s%s-tiedoston sisältö. Ilman sitä\n' "$LIHAVA$KELTAINEN" "portieeri/data/ristiinvahvistus.json" "$NOLLAA"
-    ohje "FluffyChat voi pyytää tilin identiteetin nollausta."
-    ohje "Sisältö näkyy tähtinä. Enter ohittaa."
+    ohje "Onko tämä Portieerin tili käytössä toisessa projektissa? Liitä sieltä tiedoston"
+    printf '  %s%s%s sisältö. Muuten paina Enter.\n' "$LIHAVA$KELTAINEN" "portieeri/data/ristiinvahvistus.json" "$NOLLAA"
     printf '  Liitä sisältö: '
     lue_piilotettu
     if [[ -z $PIILOTETTU ]]; then
-        varoitus "Ohitettiin. Kopioi tiedosto myöhemmin ennen kontin käynnistämistä."
         return
     fi
     if ! tarkista_ristiinvahvistus "$PIILOTETTU"; then
-        virhe "Sisältö ei näytä ristiinvahvistukselta. Sen pitää alkaa { ja sisältää"
-        virhe "kentät master, self_signing ja user_signing. Ajoa alusta.sh uudelleen."
+        virhe "Sisältö ei ole ristiinvahvistus. Aja alusta.sh uudelleen."
         return
     fi
     ( umask 077; printf '%s\n' "$PIILOTETTU" >"$kohde" )
@@ -580,27 +548,19 @@ tuo_ristiinvahvistus() {
 
 # --- Vaihe 3 -------------------------------------------------------------
 vaihe 3 "Luo Portieerille oma tili"
-ohje "Portieeri tarvitsee oman tilin, jotta se voi lähettää sinulle kyselyjä."
-echo
-toimi "Jos sinulla on jo Portieerin tili toisesta projektista, ohita tilin luonti" \
-    "ja kirjaudu alla samalla tilillä. Jokainen projekti saa tilille oman" \
-    "laitteen ja oman keskustelun."
-echo
-ohje "Luo tili palvelimen tilisivulla, älä Elementissä tai FluffyChatissa."
-ohje "Sovellukset luovat tilille omat salausavaimet, jotka pitäisi myöhemmin"
-ohje "nollata."
+ohje "Portieeri lähettää kyselyt omalta tililtään. Jos sillä on jo tili toisesta"
+ohje "projektista, ohita luonti ja kirjaudu alla samalla tilillä."
 echo
 if [[ $PALVELIN == matrix.org ]]; then
-    toimi "Avaa selaimessa yksityinen ikkuna ja mene osoitteeseen" \
+    toimi "Luo tili selaimen yksityisessä ikkunassa (älä FluffyChatissa):" \
         "https://account.matrix.org/register"
 else
-    toimi "Avaa selaimessa yksityinen ikkuna ja mene palvelimen $PALVELIN" \
-        "rekisteröintisivulle."
+    toimi "Luo tili selaimen yksityisessä ikkunassa (älä FluffyChatissa)" \
+        "palvelimen $PALVELIN rekisteröintisivulla."
 fi
-toimi "Valitse käyttäjänimeksi $OMA_NIMI-portieeri."
-toimi "Jos sama sähköpostiosoite ei kelpaa toiseen kertaan, kokeile muotoa" \
-    "nimi+portieeri@esimerkki.fi (moni sähköpostipalvelu tukee tätä)."
-toimi "Kirjoita salasana muistiin ja kirjaudu ulos tilisivulta."
+toimi "Käyttäjänimi: $OMA_NIMI-portieeri" \
+    "Sähköposti: jos omasi ei kelpaa uudelleen, kokeile nimi+portieeri@esimerkki.fi"
+toimi "Kirjoita salasana muistiin ja kirjaudu ulos."
 echo
 jatka
 echo
@@ -754,8 +714,7 @@ else
         "$(printf '{"membership":"join","displayname":"%s"}' "$(json "$NAYTTONIMI")")" >/dev/null || true
     onnistui "Salattu keskustelu luotu."
     echo
-    toimi "Avaa FluffyChat. Sinulle on tullut kutsu keskusteluun $KESKUSTELU." \
-        "Hyväksy kutsu."
+    toimi "Hyväksy FluffyChatissa kutsu keskusteluun $KESKUSTELU."
     echo
     printf '  %sOdotetaan hyväksyntää%s' "$HIMMEA" "$NOLLAA"
 fi
@@ -796,13 +755,10 @@ done
     printf 'MATRIX_OWNER_ID=%s\n' "$OMA_ID"
 } >"$PORTIEERI_ENV"
 varmista_reitittaja
-onnistui "Asetukset tallennettu tiedostoihin portieeri/.env ja reitittaja/.env."
-ohje "Vain sinä voit lukea ne. Ne eivät näy agentin kontissa eivätkä päädy"
-ohje "versionhallintaan."
+onnistui "Asetukset tallennettu. Agentti ei näe niitä."
 
 otsikko "Valmis!"
 ohje "Kun avaat kontin, FluffyChatiin tulee viesti \"Kaikki valmista!\"."
 echo
-toimi "Avaa projekti VS Codessa ja valitse" \
-    "Reopen in Container → Verkon suojakerrokset."
+toimi "VS Code: Reopen in Container → Verkon suojakerrokset."
 echo
