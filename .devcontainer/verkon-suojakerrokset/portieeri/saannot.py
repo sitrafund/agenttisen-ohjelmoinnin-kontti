@@ -129,8 +129,7 @@ def lue_saannot(polku, pakollinen=True, hiljaa=False):
 
 def estetyt_verkot():
     """Voimassa olevat estetyt IP-osoitteet ja -alueet molemmista sääntötiedostoista."""
-    if not KAYTOSSA:
-        return []
+    # Myös kun Portieeri ei ole käytössä: paikallisen verkon esto ei ole valinnainen.
     nyt = time.time()
     return sorted({str(s.verkko) for polku in (YLEISET, OMAT)
                    for s in lue_saannot(polku, pakollinen=False, hiljaa=True)

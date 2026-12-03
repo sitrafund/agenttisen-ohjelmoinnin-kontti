@@ -21,7 +21,7 @@ Portieeri rajoittaa agentin kontin verkkoyhteyksiä. Kaikki agentin liikenne ulo
 4. Uudesta osoitteesta Portieeri kysyy puhelimeesi: Salli 24h, Salli aina tai Estä.
 5. Vastauksesi tallentuu sääntöihin, eikä samaa osoitetta kysytä uudelleen.
 
-Portieeri otetaan käyttöön skriptillä `alusta.sh` (ks. [pää-README](../../../README.md)). Se on valinnainen: jos se ei ole käytössä, kaikki yhteydet päästetään läpi.
+Portieeri otetaan käyttöön skriptillä `alusta.sh` (ks. [pää-README](../../../README.md)). Se on valinnainen: jos se ei ole käytössä, yhteydet internetiin päästetään läpi kysymättä. Tiedoston `saannot.txt` estetyt IP-alueet (paikallinen verkko ja oma koneesi) ovat silloinkin voimassa. Nimillä tehdyt estot ja sallinnat eivät ole, ja IP-alueiden muutokset tulevat voimaan vasta, kun Portieerin kontti käynnistetään uudelleen.
 
 **Yksi projekti, yksi laite.** Jokainen projekti alustetaan omalla `alusta.sh`-ajollaan. Samaa Portieerin tiliä voi käyttää kaikissa projekteissa: alustus luo tilille projektikohtaisen laitteen ja keskustelun. Tiedostoa `portieeri/.env` ei voi kopioida toiseen projektiin, koska laitteen salausavaimet ovat projektin kansiossa `portieeri/data/` eivätkä siirry tiedoston mukana. Jos tiedosto on kopioitu, kontin käynnistys pysähtyy ja neuvoo alustamaan Portieerin uudelleen. Reitittäjän `.env`-tiedoston voi kopioida.
 

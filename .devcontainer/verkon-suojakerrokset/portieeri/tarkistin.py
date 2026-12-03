@@ -12,7 +12,8 @@ saannot-<projekti>.txt. Molempia käsitellään yhdessä:
   2. Jos jokin voimassa oleva sallintasääntö osuu, kohde päästetään läpi.
   3. Muuten tehdään hyväksyntäpyyntö botille, ja kohde estetään toistaiseksi.
 
-Jos Portieeri ei ole käytössä (PORTIEERI_KAYTOSSA ei ole 1), kaikki päästetään läpi.
+Jos Portieeri ei ole käytössä (PORTIEERI_KAYTOSSA ei ole 1), tarkistin päästää
+kaiken läpi. Squidin oma IP-alueiden esto (alla) on silloinkin voimassa.
 
 Estetyt IP-osoitteet ja -alueet valvoo lisäksi Squid itse. Se tarkistaa
 osoitteen, johon yhteys todella avataan, mikä suojaa nimiltä, jotka osoittavat

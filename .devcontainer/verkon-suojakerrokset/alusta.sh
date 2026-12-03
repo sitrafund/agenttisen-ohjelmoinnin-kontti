@@ -469,8 +469,9 @@ if [[ $vastaus == [eE] ]]; then
     tyhjenna
     otsikko "Valmis!"
     ohje "Portieeri ei ole käytössä, joten agentin kontista voi ottaa yhteyttä"
-    ohje "mihin tahansa osoitteeseen. Voit ottaa Portieerin käyttöön myöhemmin"
-    ohje "ajamalla tämän skriptin uudelleen."
+    ohje "mihin tahansa internetin osoitteeseen. Paikallinen verkko ja oma koneesi"
+    ohje "pysyvät estettyinä (saannot.txt:n estetyt IP-alueet). Voit ottaa Portieerin"
+    ohje "käyttöön myöhemmin ajamalla tämän skriptin uudelleen."
     echo
     toimi "Avaa projekti VS Codessa ja valitse" \
         "Reopen in Container → Verkon suojakerrokset."

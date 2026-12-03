@@ -121,8 +121,14 @@ assert [json.load(open(p))["kohde"] for p in pyynnot] == ["tuntematon.fi"]
 assert tarkistin("paha.fi%0asalli%20.com") == ["ERR"]
 assert len(glob.glob(os.path.join(s.PYYNNOT, "*.json"))) == 1
 
-# Pääkytkin pois: kaikki läpi.
+# Pääkytkin pois: tarkistin päästää kaiken läpi, mutta Squidin estolistaan
+# kirjoitetaan silti estetyt verkot (paikallinen verkko pysyy suojattuna).
 os.environ["PORTIEERI_KAYTOSSA"] = "0"
 assert tarkistin("paha.example.com") == ["OK"]
+with open(s.YLEISET, "w", encoding="utf-8") as f:
+    f.write("estä 192.168.0.0/16\n")
+subprocess.run([sys.executable, "-B", os.path.join(TAMA, "tarkistin.py"), "--verkot", lista],
+               check=True)
+assert "192.168.0.0/16" in open(lista, encoding="utf-8").read()
 
 print("ok")
