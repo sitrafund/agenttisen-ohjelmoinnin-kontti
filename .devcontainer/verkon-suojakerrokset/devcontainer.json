@@ -19,7 +19,7 @@
         "TZ": "Europe/Helsinki"
     },
     "initializeCommand": "bash \"${localWorkspaceFolder}/.devcontainer/verkon-suojakerrokset/alusta.sh\" --tarkista",
-    "postCreateCommand": "pip3 install --break-system-packages mistral-vibe && mkdir -p /workspaces/${localWorkspaceFolderBasename}/project",
+    "postCreateCommand": "pip3 install --break-system-packages mistral-vibe",
     "postAttachCommand": "sh /etc/kovennus.sh",
     "remoteEnv": {
         "LOCAL_WORKSPACE_FOLDER": "${localWorkspaceFolder}",

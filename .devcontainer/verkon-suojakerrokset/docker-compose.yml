@@ -38,24 +38,18 @@ services:
     # Liitokset määritellään täällä eikä devcontainer.json:ssa, koska VS Code
     # ohittaa siellä vain luku -määritykset Compose-kontteja käynnistäessään.
     volumes:
-      # Projektikansio agentin työtilaksi.
+      # Agentin työtilaksi vain project/, ei repon juurta. Juuresta VS Code
+      # lukisi isäntäkoneella agentin kirjoittamia tiedostoja (.vscode/,
+      # .devcontainer.json), ja juuren .git jää samalla agentin ulottumattomiin.
       - type: bind
-        source: ../..
-        target: /workspaces/${TYOTILA}
+        source: ../../project
+        target: /workspaces/${TYOTILA}/project
       # Kontin asetukset vain luku -tilassa: agentti ei voi muuttaa sääntöjä
       # eikä suojauksia.
       - type: bind
         source: ..
         target: /workspaces/${TYOTILA}/.devcontainer
         read_only: true
-      # Juuren .git ei kuulu agentin työtilaan. Työ tehdään project/-kansiossa,
-      # jolla on oma .git. Tyhjä volyymi peittää kansion.
-      - type: volume
-        source: piilotettu
-        target: /workspaces/${TYOTILA}/.git
-        read_only: true
-        volume:
-          nocopy: true
       # Portieerin ja Reitittäjän kansiot, joissa ovat asetukset ja salaisuudet,
       # näkyvät agentille tyhjinä.
       - type: volume

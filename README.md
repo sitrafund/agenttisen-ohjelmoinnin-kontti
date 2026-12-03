@@ -22,7 +22,7 @@ Agenttista ohjelmointia varten rakennettu kehitysympäristö, joka hyödyntää 
 ## Kaksi vaihtoehtoa
 
 - **Perus:** kehityskontti ilman verkon rajoituksia. Ei vaadi alustusta.
-- **Verkon suojakerrokset:** agentin kontilla ei ole suoraa yhteyttä ulos. Liikenne kulkee [Portieerin](.devcontainer/verkon-suojakerrokset/portieeri/README.md) kautta, joka kysyy uusista osoitteista luvan puhelimeesi. Portieeri on valinnainen. [Reitittäjä](.devcontainer/verkon-suojakerrokset/reitittaja/README.md) piilottaa API-avaimet ja tokenit agentilta. Kontin asetukset näkyvät agentille vain luku -tilassa.
+- **Verkon suojakerrokset:** agentin kontilla ei ole suoraa yhteyttä ulos. Liikenne kulkee [Portieerin](.devcontainer/verkon-suojakerrokset/portieeri/README.md) kautta, joka kysyy uusista osoitteista luvan puhelimeesi. Portieeri on valinnainen. [Reitittäjä](.devcontainer/verkon-suojakerrokset/reitittaja/README.md) piilottaa API-avaimet ja tokenit agentilta. Agentti näkee repon juuresta vain `project/`-kansion, johon se voi kirjoittaa, ja kontin asetukset vain luku -tilassa.
 
 ## Käyttöönotto
 

@@ -384,6 +384,9 @@ kirjoita_compose_env
 # luoda sitä juurena, jotta käyttäjä voi kopioida ristiinvahvistuksen.
 mkdir -p -m 700 "$PORTIEERI_DATA"
 
+# Agentin työtila. Docker ei saa luoda sitä juurena.
+mkdir -p -m 755 "$HAKEMISTO/../../project"
+
 # --- Tarkistustila --------------------------------------------------------
 case ${1-} in
 "") ;;
