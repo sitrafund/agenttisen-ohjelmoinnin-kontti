@@ -1,0 +1,86 @@
+# Portieerin yleiset säännöt
+#
+# Yksi sääntö riviä kohden: päätös, kohde ja vapaaehtoinen voimassaoloaika.
+#   salli  esimerkki.fi                    vain tämä osoite
+#   salli  .esimerkki.fi                   osoite ja kaikki sen aliosoitteet
+#   estä   192.0.2.0/24                    IP-osoite tai -alue
+#   salli  esimerkki.fi  2026-12-01 14:00  voimassa annettuun hetkeen asti
+#
+# Puhelimella tehdyt päätökset tallentuvat projektikohtaiseen tiedostoon
+# saannot-<projekti>.txt tämän tiedoston viereen. Portieeri ei muuta tätä
+# tiedostoa.
+#
+# Jos kohde on sekä sallittu että estetty, esto voittaa, vaikka säännöt
+# olisivat eri tiedostoissa. Muutokset tulevat voimaan minuutin kuluessa.
+
+# --- Sallitut ----------------------------------------------------------
+
+# Claude Code
+salli  api.anthropic.com
+salli  claude.ai
+salli  platform.claude.com
+salli  downloads.claude.ai
+salli  mcp-proxy.anthropic.com
+
+# Mistral Vibe
+salli  api.mistral.ai
+salli  console.mistral.ai
+salli  chat.mistral.ai
+
+# Python- ja npm-paketit
+salli  pypi.org
+salli  files.pythonhosted.org
+salli  registry.npmjs.org
+
+# GitHub
+salli  github.com
+salli  api.github.com
+salli  raw.githubusercontent.com
+salli  codeload.github.com
+
+# Varmenteiden sulkulistat (laajennusten allekirjoitusten tarkistus)
+salli  crl3.digicert.com
+salli  crl4.digicert.com
+salli  ocsp.digicert.com
+
+# --- Estetyt -----------------------------------------------------------
+
+# Paikallinen verkko ja kone, jolla kontti pyörii. Estot suojaavat kotiverkkoa,
+# Macia ja Dockerin sisäverkkoja. Ne pätevät myös nimiin, jotka osoittavat
+# näihin osoitteisiin. Poista rivi vain, jos tiedät, mihin yhteyttä tarvitaan.
+estä   127.0.0.0/8
+estä   10.0.0.0/8
+estä   172.16.0.0/12
+estä   192.168.0.0/16
+estä   169.254.0.0/16
+estä   ::1/128
+estä   fc00::/7
+estä   fe80::/10
+estä   host.docker.internal
+estä   .local
+
+# NetBird- ja Tailscale-verkot (100.64.0.0–100.127.255.255, esim. 100.120.x.x).
+# Jos tarvitset yhteyden NetBird-koneisiin, korvaa alla oleva rivi:
+#   salli  100.120.0.0/16    sallii kaikki NetBird-koneesi kerralla
+#   tai poista rivi          Portieeri kysyy jokaisesta koneesta erikseen
+# Laajaa estoa ei voi pitää ja sallia samalla osaa siitä, koska esto voittaa.
+estä   100.64.0.0/10
+
+# Palvelut, joiden kautta tietoa voi helposti vuotaa ulos
+estä   .pastebin.com
+estä   .webhook.site
+estä   .ngrok.io
+estä   .ngrok-free.app
+
+# VS Code -laajennukset ja GitHub Copilot
+estä   marketplace.visualstudio.com
+estä   .gallery.vsassets.io
+estä   .gallerycdn.vsassets.io
+estä   main.vscode-cdn.net
+estä   exp.individual.githubcopilot.com
+estä   api.individual.githubcopilot.com
+
+# Käyttötilastot ja kokeilupalvelut. Niiden estäminen ei vaikuta toimintaan.
+estä   mobile.events.data.microsoft.com
+estä   default.exp-tas.com
+estä   http-intake.logs.us5.datadoghq.com

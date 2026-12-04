@@ -1,17 +1,26 @@
 # Mac-tiedostot
 .DS_Store
 
+# Python
+__pycache__/
+
 # Claude
 .claude
 
 # Mistral Vibe
 .vibe
 
-# Käyttäjän projekti
-project/
+# Käyttäjän projekti. Kansio itse on repossa (.gitkeep), koska kontit liittävät sen.
+project/*
+!project/.gitkeep
 
-# Ympäristötiedosto
+# Ympäristötiedostot, myös verkon suojakerrosten asetukset ja salaisuudet
 .env
 
-# Devcontainer feature -lukkotiedosto (luodaan automaattisesti)
-.devcontainer/devcontainer-lock.json
+# Devcontainer feature -lukkotiedostot (luodaan automaattisesti)
+.devcontainer/**/devcontainer-lock.json
+
+# Verkon suojakerrokset: projektin omat, puhelimella tehdyt päätökset
+.devcontainer/verkon-suojakerrokset/saannot/saannot-*.txt
+# Verkon suojakerrokset: Portieerin salausavaimet ja tila
+.devcontainer/verkon-suojakerrokset/portieeri/data/

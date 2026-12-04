@@ -1,0 +1,5 @@
+# Sallituslista: kuvaan menee vain Dockerfilen COPY-rivien tiedostot.
+# Salaisuudet (.env) ja asetukset (rajapinnat.toml) liitetään ajonaikana.
+*
+!Dockerfile
+!reitittaja.py
