@@ -19,6 +19,8 @@ Kontti suojaa ympäristöäsi kahdella kerroksella:
 - [Reitittäjä](.devcontainer/verkon-suojakerrokset/reitittaja/README.md) pitää API-avaimet ja tokenit piilossa agentin kontilta. Se on aina käytössä. [Uuden rajapinnan](.devcontainer/verkon-suojakerrokset/reitittaja/README.md#uuden-rajapinnan-lisääminen) saa pyytämällä agentilta.
 - [Portieeri](.devcontainer/verkon-suojakerrokset/portieeri/README.md) rajoittaa agentin kontin verkkoyhteyksiä ja kysyy uusista osoitteista luvan puhelimesi kautta. Tässä käytetään [FluffyChat](https://fluffychat.im)-ohjelmaa sekä [Matrix](https://matrix.org)-verkkoa. Portieerin käyttöönotto on valinnaista.
 
+Samaa tarkoitusta palvelee esimerkiksi Dockerin [Docker Sandboxes](https://docs.docker.com/ai/sandboxes/) (`sbx`). Se eristää agentin omaan virtuaalikoneeseensa, joten sen eristys on vahvempi. Tämä kontti on kevyempi ja kokonaan avointa lähdekoodia, mutta kukaan ei ylläpidä sitä puolestasi: vastaat itse sen tietoturvasta ja päivityksistä.
+
 ## Käyttöönotto
 
 ### Vaatimukset
@@ -115,10 +117,8 @@ Avaa tiedosto selaimessa koneesi `project/`-kansiosta.
 
 ## Lisenssi ja vastuuvapaus
 
-Tämä ohjelmisto on avointa lähdekoodia lisenssillä MIT (ks. [LICENSE](LICENSE)). Sitä saa käyttää, kopioida, muokata ja jakaa ilman rajoituksia, kunhan tekijänoikeusilmoitus ja lisenssiteksti säilytetään.
+Tämä ohjelmisto on avointa lähdekoodia lisenssillä MIT (ks. [LICENSE](LICENSE)). Sitä saa käyttää, kopioida, muokata ja jakaa ilman rajoituksia, kunhan tekijänoikeusilmoitus ja lisenssiteksti säilytetään. Lisenssin englanninkielinen teksti on voimassa oleva teksti.
 
 Ohjelmisto toimitetaan sellaisenaan (”as is”) ilman takuita, suoria eikä epäsuoria, mukaan lukien kaupallinen hyödynnettävyys ja soveltuvuus tiettyyn käyttötarkoitukseen. Tekijät eivät tarjoa tukea. Tekijät eivät vastaa ohjelmiston käytöstä tai käyttämättömyydestä aiheutuvista vahingoista. Käyttäjä vastaa itse siitä, miten ohjelmistoa käyttää ja miten se on konfiguroitu.
-
-*Suomeksi:* Ohjelmisto on avointa lähdekoodia MIT-lisenssillä. Lisenssin englanninkielinen teksti tiedostossa LICENSE on voimassa oleva teksti. Ohjelmisto toimitetaan sellaisenaan ilman takuuta ja tukea, eikä tekijöillä ole vastuuta sen käytöstä aiheutuvista vahingoista.
 
 Onnea ohjelmointiin 🤖
